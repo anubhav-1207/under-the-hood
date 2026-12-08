@@ -2,11 +2,9 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleRow from "../components/ArticleRow.astro";
 import ShootingStars from "../components/ShootingStars.astro";
-import { SITE } from "../config";
 import { TOPICS } from "../lib/topics";
 import {
   articleHref,
-  articleNumber,
   formatDateShort,
   getArticles,
   getFeatured,
@@ -24,11 +22,6 @@ const counts = topicCounts(articles);
   <section class="intro">
     <ShootingStars />
     <div class="shell">
-      <div class="intro__bar">
-        <span class="label">Issue {SITE.edition} — {SITE.season}</span>
-        <span class="mono-sm dim">{articles.length} essays</span>
-      </div>
-
       <div class="grid">
         <h1 class="intro__title">
           Understanding systems, <em>not just</em> using them<span class="period"
@@ -38,10 +31,11 @@ const counts = topicCounts(articles);
 
         <aside class="intro__aside">
           <p class="intro__desc">
-            Software is a stack of decisions made by other people. This journal
-            takes the stack apart — <strong>languages, machines, algorithms and
-            the mathematics between them</strong> — and puts it back together
-            with the reasoning intact.
+            Software is a stack of decisions made by other people. The writing
+            here takes the stack apart — <strong
+              >languages, machines, algorithms and the mathematics between
+              them</strong
+            > — and puts it back together with the reasoning intact.
           </p>
         </aside>
       </div>
@@ -55,9 +49,7 @@ const counts = topicCounts(articles);
           <div class="feature__topline">
             <span class="label">Featured essay</span>
             <span class="mono-sm dim">
-              No. {articleNumber(featured)} · {formatDateShort(
-                featured.data.publishedAt,
-              )}
+              {formatDateShort(featured.data.publishedAt)}
             </span>
           </div>
 

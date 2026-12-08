@@ -4,11 +4,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout
   title="Search"
-  description="Search the full text of every Under the Hood essay. The index is built at publication time and searched locally in your browser."
+  description="Search the full text of every Under the Hood essay. The index is built at build time and searched locally in your browser."
 >
   <section class="search-shell">
     <div class="shell">
-      <h1 class="sr-only">Search the journal</h1>
+      <h1 class="sr-only">Search the blog</h1>
 
       <form class="search-form" role="search" data-search-form>
         <label class="sr-only" for="search-input">Search essays</label>
@@ -16,7 +16,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           id="search-input"
           name="q"
           type="search"
-          placeholder="Search the journal"
+          placeholder="Search the blog"
           autocomplete="off"
           spellcheck="false"
           data-search-input
@@ -59,7 +59,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <script>
     interface SearchDoc {
       id: string;
-      number: string;
       title: string;
       description: string;
       author: string;
@@ -218,7 +217,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         const matches = docs
           .map((doc) => ({ doc, value: score(doc, terms) }))
           .filter((entry) => entry.value > 0)
-          .sort((a, b) => b.value - a.value || b.doc.number.localeCompare(a.doc.number));
+          .sort((a, b) => b.value - a.value || b.doc.iso.localeCompare(a.doc.iso));
 
         resultsRegion!.replaceChildren();
 
@@ -245,10 +244,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           const item = document.createElement("li");
           item.className = "search-result";
 
-          const number = document.createElement("span");
-          number.className = "search-result__num";
-          number.textContent = doc.number;
-
           const body = document.createElement("div");
 
           const title = document.createElement("h3");
@@ -273,7 +268,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             document.createTextNode(`${doc.date} · ${doc.minutes} min`),
           );
 
-          item.append(number, body, meta);
+          item.append(body, meta);
           list.append(item);
         }
 

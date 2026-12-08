@@ -1,7 +1,6 @@
 ---
 import type { Article } from "../lib/content";
 import {
-  articleNumber,
   articleTopics,
   formatDate,
   isoDate,
@@ -41,9 +40,5 @@ const topics = articleTopics(article);
   <div class="article-meta__row">
     <dt>Reading time</dt>
     <dd>{readingTime(article.body)} minutes</dd>
-  </div>
-  <div class="article-meta__row">
-    <dt>Essay</dt>
-    <dd>No. {articleNumber(article)}</dd>
   </div>
 </dl>

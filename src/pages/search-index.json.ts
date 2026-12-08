@@ -1,7 +1,6 @@
 import type { APIRoute } from "astro";
 import {
   articleHref,
-  articleNumber,
   clearSearchText,
   formatDateShort,
   getArticles,
@@ -15,7 +14,6 @@ export const GET: APIRoute = async () => {
 
   const index = articles.map((article) => ({
     id: article.id,
-    number: articleNumber(article),
     title: article.data.title,
     description: article.data.description,
     author: article.data.author,

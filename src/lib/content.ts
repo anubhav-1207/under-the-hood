@@ -1,15 +1,10 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { SITE } from "../config";
 import { TOPICS, getTopic, type Topic, type TopicSlug } from "./topics";
 
 export type Article = CollectionEntry<"articles">;
 
 export function articleHref(article: Article): string {
   return `/articles/${article.id}/`;
-}
-
-export function articleNumber(article: Article): string {
-  return String(article.data.number).padStart(3, "0");
 }
 
 export function primaryTopic(article: Article): Topic {
@@ -85,7 +80,7 @@ export function citation(article: Article): string {
     .split(/\s+/)
     .map((part) => `${part[0]}.`)
     .join(" ");
-  return `${initials} "${article.data.title}." Under the Hood, no. ${articleNumber(article)} (${article.data.publishedAt.getUTCFullYear()}).`;
+  return `${initials} "${article.data.title}." Under the Hood (${article.data.publishedAt.getUTCFullYear()}).`;
 }
 
 export async function getRelated(
@@ -127,10 +122,6 @@ export function topicCounts(articles: Article[]): Record<string, number> {
       ).length,
     ]),
   );
-}
-
-export function issueLabel(): string {
-  return `No. ${SITE.edition} — ${SITE.season}`;
 }
 
 export function clearSearchText(body: string): string {

@@ -1,15 +1,13 @@
 export const SITE = {
   name: "Under the Hood",
   wordmark: "UNDER THE HOOD",
-  subtitle: "A journal of computing & engineering",
+  subtitle: "Notes on computing & engineering",
   tagline: "Understanding systems, not just using them.",
   description:
-    "An independent computer science publication about the ideas, abstractions and mechanisms beneath the software we use every day.",
+    "A personal blog about the ideas, abstractions and mechanisms beneath the software we use every day.",
   longDescription:
-    "UNDER THE HOOD is an independent journal of computing and engineering. We publish careful, technically grounded essays on programming languages, computer architecture, algorithms, artificial intelligence, mathematics and systems.",
+    "UNDER THE HOOD is a personal blog about computing and engineering: careful, technically grounded essays on programming languages, computer architecture, algorithms, artificial intelligence, mathematics and systems.",
   url: "https://underthehood.dev",
-  edition: "04",
-  season: "Winter 2026",
   year: 2026,
   established: 2024,
   email: "editors@underthehood.dev",

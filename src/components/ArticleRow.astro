@@ -2,7 +2,6 @@
 import type { Article } from "../lib/content";
 import {
   articleHref,
-  articleNumber,
   formatDateShort,
   isoDate,
   primaryTopic,
@@ -21,9 +20,6 @@ const href = articleHref(article);
 ---
 
 <li class:list={["article-row", compact && "article-row--compact"]}>
-  <span class="article-row__num" aria-hidden="true">
-    {articleNumber(article)}
-  </span>
   <div class="article-row__body">
     <p class="article-row__cat">{topic.name}</p>
     <h3 class="article-row__title">

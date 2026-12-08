@@ -3,7 +3,6 @@ import "../styles/article.css";
 import BaseLayout from "./BaseLayout.astro";
 import type { Article } from "../lib/content";
 import {
-  articleNumber,
   articleTopics,
   citation,
   formatDate,
@@ -51,9 +50,9 @@ const articleSchema = {
   mainEntityOfPage: new URL(`/articles/${article.id}/`, SITE.url).href,
   articleSection: topics.map((topic) => topic.name),
   isPartOf: {
-    "@type": "PublicationIssue",
-    issueNumber: SITE.edition,
-    name: `${SITE.wordmark} — ${SITE.season}`,
+    "@type": "Blog",
+    name: SITE.name,
+    url: SITE.url,
   },
 };
 ---
@@ -87,19 +86,9 @@ const articleSchema = {
           <a href="/essays">Essays</a>
           <span class="article-crumbs__sep" aria-hidden="true">/</span>
           <a href={`/topics/${primary.slug}`}>{primary.name}</a>
-          <span class="article-crumbs__sep" aria-hidden="true">/</span>
-          <span>No. {articleNumber(article)}</span>
-          <span class="article-crumbs__end">
-            {SITE.wordmark} — Issue {SITE.edition}
-          </span>
         </nav>
 
         <div class="article-head__grid grid">
-          <div class="article-head__meta">
-            <span class="article-head__no-label">Essay</span>
-            <span class="article-head__no">{articleNumber(article)}</span>
-          </div>
-
           <h1 class="article-head__title">{article.data.title}</h1>
 
           <p class="article-head__deck">{article.data.description}</p>
@@ -110,8 +99,8 @@ const articleSchema = {
               <strong>{article.data.author}</strong>
               <span class="byline__role">{article.data.authorRole}</span>
             </div>
-            <span class="article-head__issue">
-              Issue {SITE.edition} · {SITE.season} · {minutes} min
+            <span class="article-head__published">
+              {formatDate(article.data.publishedAt)} · {minutes} min
             </span>
           </div>
         </div>
@@ -220,7 +209,7 @@ const articleSchema = {
               <div class="article-pager__item article-pager__item--empty">
                 <span class="article-pager__label">Previous essay</span>
                 <span class="article-pager__title">
-                  This is the earliest essay in the issue.
+                  This is the first essay.
                 </span>
               </div>
             )
@@ -235,7 +224,7 @@ const articleSchema = {
               <div class="article-pager__item article-pager__item--empty">
                 <span class="article-pager__label">Next essay</span>
                 <span class="article-pager__title">
-                  This is the most recent essay.
+                  This is the latest essay.
                 </span>
               </div>
             )
