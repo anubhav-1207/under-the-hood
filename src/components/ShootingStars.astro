@@ -1,0 +1,102 @@
+---
+/**
+ * Rare, faint streaks in the homepage hero.
+ * Dark theme only; disabled for reduced motion and print.
+ */
+---
+
+<div class="shooting-stars" aria-hidden="true">
+  <span class="shooting-star shooting-star--one"></span>
+  <span class="shooting-star shooting-star--two"></span>
+</div>
+
+<style>
+  .shooting-stars {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: none;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  :global(html[data-theme="dark"]) .shooting-stars {
+    display: block;
+  }
+
+  .shooting-star {
+    position: absolute;
+    inline-size: 52px;
+    block-size: 1px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      rgba(226, 239, 216, 0.32),
+      rgba(166, 206, 105, 0.12) 55%,
+      transparent
+    );
+    opacity: 0;
+    animation: shooting-star var(--cycle) linear infinite;
+    animation-delay: var(--wait);
+  }
+
+  .shooting-star--one {
+    top: 8%;
+    left: 86%;
+    --cycle: 27s;
+    --wait: 6s;
+    --dx: -190px;
+    --dy: 108px;
+    --angle: -30deg;
+  }
+
+  .shooting-star--two {
+    top: 26%;
+    left: 97%;
+    --cycle: 41s;
+    --wait: 19s;
+    --dx: -160px;
+    --dy: 92px;
+    --angle: -30deg;
+  }
+
+  @keyframes shooting-star {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) rotate(var(--angle));
+    }
+    1.2% {
+      opacity: 0.42;
+    }
+    4.5% {
+      opacity: 0.16;
+    }
+    6%,
+    100% {
+      opacity: 0;
+      transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--angle));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .shooting-star {
+      inline-size: 40px;
+    }
+
+    .shooting-star--two {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shooting-stars {
+      display: none !important;
+    }
+  }
+
+  @media print {
+    .shooting-stars {
+      display: none !important;
+    }
+  }
+</style>

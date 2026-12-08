@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleRow from "../components/ArticleRow.astro";
+import ShootingStars from "../components/ShootingStars.astro";
 import { SITE } from "../config";
 import { TOPICS } from "../lib/topics";
 import {
@@ -21,6 +22,7 @@ const counts = topicCounts(articles);
 
 <BaseLayout>
   <section class="intro">
+    <ShootingStars />
     <div class="shell">
       <div class="intro__bar">
         <span class="label">Issue {SITE.edition} — {SITE.season}</span>
