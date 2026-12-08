@@ -18,11 +18,11 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { label: "Home", href: "/", index: "01" },
-  { label: "Essays", href: "/essays", index: "02" },
-  { label: "Research", href: "/research", index: "03" },
-  { label: "Topics", href: "/topics", index: "04" },
-  { label: "About", href: "/about", index: "05" },
+  { label: "Home", href: "/" },
+  { label: "Essays", href: "/essays" },
+  { label: "Research", href: "/research" },
+  { label: "Topics", href: "/topics" },
+  { label: "About", href: "/about" },
 ] as const;
 
 export function isActive(href: string, pathname: string): boolean {

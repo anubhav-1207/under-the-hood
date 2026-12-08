@@ -24,8 +24,6 @@ const themeToggle = document.querySelector<HTMLButtonElement>(
 function syncThemeControl() {
   if (!themeToggle) return;
   const dark = root.dataset.theme === "dark";
-  const label = themeToggle.querySelector<HTMLElement>("[data-theme-label]");
-  if (label) label.textContent = dark ? "Light" : "Dark";
   const description = dark
     ? "Switch to light theme"
     : "Switch to dark theme";
@@ -69,13 +67,12 @@ const navToggle = document.querySelector<HTMLButtonElement>(
   "[data-nav-toggle]",
 );
 const mobileNav = document.querySelector<HTMLElement>("[data-mobile-nav]");
-const navLabel = document.querySelector<HTMLElement>("[data-nav-label]");
 
 function setNav(open: boolean, restoreFocus = false) {
   if (!navToggle || !mobileNav) return;
   navToggle.setAttribute("aria-expanded", String(open));
+  navToggle.setAttribute("aria-label", open ? "Close menu" : "Menu");
   mobileNav.classList.toggle("is-open", open);
-  if (navLabel) navLabel.textContent = open ? "Close" : "Menu";
   if (!open && restoreFocus) navToggle.focus();
 }
 

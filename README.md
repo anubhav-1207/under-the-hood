@@ -61,7 +61,7 @@ src/
 │   ├── tokens.css        # Colour, type, spacing, structure
 │   ├── typography.css    # Base elements and utilities
 │   ├── layout.css        # Masthead, footer, page heads, sections
-│   ├── components.css    # Homepage, lists, tables, search, colophon
+│   ├── components.css    # Homepage, lists, tables, search, editorial pages
 │   └── article.css       # Article prose and apparatus
 ├── config.ts             # Site metadata and navigation
 └── content.config.ts     # Collection schema
@@ -128,7 +128,7 @@ Diagrams are Astro components in `src/components/diagrams/`. They are plain SVG 
 Edit `src/config.ts`:
 
 - `url` — the canonical domain. It is also set in `astro.config.mjs` and in `public/robots.txt`; keep all three in sync.
-- `email` — the editorial address used on the about page and in the RSS feed.
+- `email` — the editorial address used in the header, footer, about page and RSS feed.
 - `github` — the repository linked in the footer: `https://github.com/anubhav-1207/under-the-hood`.
 - `edition`, `season`, `year` — issue metadata shown across the site.
 

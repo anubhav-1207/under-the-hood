@@ -9,46 +9,31 @@ const principles = [
   },
   {
     title: "Name the trade-off",
-    body: "Abstractions exist because they hide something. The interesting question is what they hide, who pays for it, and when the bill arrives. Essays that present a design as free are not finished.",
+    body: "Abstractions exist because they hide something. The interesting question is what they hide, who pays for it, and when the bill arrives.",
   },
   {
     title: "Respect the reader's time",
-    body: "Long is not the same as deep. Essays are edited to remove repetition, hedging and throat-clearing. A piece earns its length by adding information, not by performing effort.",
+    body: "Long is not the same as deep. Essays are edited to remove repetition and hedging; a piece earns its length by adding information.",
   },
   {
     title: "Show the working",
-    body: "Code, diagrams, references and calculations should be checkable. Where a number is illustrative, the text says so. Where a claim is contested, the essay says that too.",
+    body: "Code, diagrams, references and calculations should be checkable. Where a number is illustrative, the text says so.",
   },
-];
-
-const authors = [
-  { name: "Mira Halvorsen", field: "Programming languages" },
-  { name: "Daniel Okoye", field: "Systems engineering" },
-  { name: "Priya Raman", field: "Machine learning & mathematics" },
-  { name: "Sofia Lindqvist", field: "Computer architecture" },
 ];
 ---
 
 <BaseLayout
   title="About"
-  description="Under the Hood is an independent journal of computing and engineering. This is the editorial desk, the principles and the colophon."
+  description="Under the Hood is an independent journal of computing and engineering. This is the editorial desk and the principles behind it."
 >
   <header class="page-head">
     <div class="shell">
-      <div class="page-head__label">
-        <span class="label">About the journal</span>
-        <span class="mono-sm dim">Est. {SITE.established} · Issue {SITE.edition}</span>
-      </div>
-
       <div class="grid">
         <h1 class="page-head__title">A journal about the layer beneath.</h1>
         <aside class="page-head__aside">
           <p class="page-head__desc">
             Under the Hood publishes careful, technically grounded essays on
             the ideas and mechanisms beneath the software we use every day.
-          </p>
-          <p class="page-head__meta mono-sm">
-            Independent · no trackers · no sponsored posts
           </p>
         </aside>
       </div>
@@ -73,55 +58,27 @@ const authors = [
             library call.
           </p>
           <p>
-            The journal began as a set of internal reading notes. The notes
-            kept growing because the interesting questions were always one
-            layer down. This is an attempt to make that descent useful to
-            someone else: a reader who writes software and wants to know what
-            it is actually doing.
-          </p>
-          <p>
             We publish in issues rather than continuously. An issue is a small
             collection of essays that can be read in a few sittings, with
             references that make the next step obvious. There is no feed
-            algorithm, no notification, and no attempt to maximise time on
-            site. The archive is the product.
-          </p>
-          <p>
-            The essays are written by a small group of editors and
-            contributors. They are edited for accuracy, not for consensus.
-            Where a design decision is contested, the essay presents the
-            disagreement rather than resolving it by assertion.
+            algorithm and no attempt to maximise time on site. The archive is
+            the product.
           </p>
         </div>
 
         <aside class="about-side">
           <div class="about-rule">
-            <h3>Publication</h3>
-            <p>
-              {SITE.wordmark}. Edition {SITE.edition}, {SITE.season}. Six essays
-              per issue, published when ready.
-            </p>
-          </div>
-          <div class="about-rule">
             <h3>Contact</h3>
             <p>
-              Editorial: <a class="link-underline" href={`mailto:${SITE.email}`}>{SITE.email}</a>.
-              Corrections and tips are read by the editors.
+              <a class="link-underline" href={`mailto:${SITE.email}`}>{SITE.email}</a>
             </p>
+            <p>Corrections, tips and letters are read by the editors.</p>
           </div>
           <div class="about-rule">
             <h3>Rights</h3>
             <p>
-              Essays remain the work of their authors. Quotation with
-              attribution is welcome. Republishing in full requires
-              permission.
-            </p>
-          </div>
-          <div class="about-rule">
-            <h3>Machinery</h3>
-            <p>
-              Built with Astro, MDX and a small amount of hand-written CSS. No
-              client-side framework, no analytics, no third-party scripts.
+              Essays remain the work of their authors. Quote with attribution;
+              ask before republishing in full.
             </p>
           </div>
         </aside>
@@ -132,10 +89,7 @@ const authors = [
   <section class="section" aria-labelledby="principles">
     <div class="shell">
       <div class="section-head">
-        <h2 class="section-head__title" id="principles">
-          <span class="section-head__index">01</span> Editorial principles
-        </h2>
-        <span class="section-head__note">Four rules</span>
+        <h2 class="section-head__title" id="principles">How we write</h2>
       </div>
 
       <ol class="principles">
@@ -151,120 +105,6 @@ const authors = [
           ))
         }
       </ol>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="who">
-    <div class="shell">
-      <div class="section-head">
-        <h2 class="section-head__title" id="who">
-          <span class="section-head__index">02</span> The desk
-        </h2>
-        <span class="section-head__note">Four editors</span>
-      </div>
-
-      <div class="discipline-table">
-        <div class="discipline-head" aria-hidden="true">
-          <span>No.</span>
-          <span>Editor</span>
-          <span>Field</span>
-          <span>Essays</span>
-          <span></span>
-        </div>
-        {
-          authors.map((author, index) => (
-            <div class="discipline-row">
-              <span class="discipline-row__num">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span class="discipline-row__name">{author.name}</span>
-              <span class="discipline-row__scope">{author.field}</span>
-              <span class="discipline-row__count">Editor</span>
-              <span class="discipline-row__arrow" aria-hidden="true">·</span>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="colophon">
-    <div class="shell">
-      <div class="section-head">
-        <h2 class="section-head__title" id="colophon">
-          <span class="section-head__index">03</span> Colophon
-        </h2>
-        <span class="section-head__note">Type · colour · construction</span>
-      </div>
-
-      <div class="colophon-grid">
-        <div class="colophon-block">
-          <h3>Typefaces</h3>
-          <div class="specimen">
-            <p class="specimen__sample specimen__sample--serif">
-              Newsreader
-            </p>
-            <p class="specimen__meta">Display &amp; prose · variable serif</p>
-          </div>
-          <div class="specimen">
-            <p class="specimen__sample specimen__sample--sans">
-              Inter
-            </p>
-            <p class="specimen__meta">Interface &amp; body · variable sans</p>
-          </div>
-          <div class="specimen">
-            <p class="specimen__sample specimen__sample--mono">
-              IBM Plex Mono
-            </p>
-            <p class="specimen__meta">Metadata &amp; code · monospace</p>
-          </div>
-        </div>
-
-        <div class="colophon-block">
-          <h3>Palette</h3>
-          <div class="swatches">
-            <div class="swatch">
-              <span class="swatch__chip swatch__chip--bg"></span>
-              <span>Paper</span>
-            </div>
-            <div class="swatch">
-              <span class="swatch__chip swatch__chip--surface"></span>
-              <span>Surface</span>
-            </div>
-            <div class="swatch">
-              <span class="swatch__chip swatch__chip--ink"></span>
-              <span>Ink</span>
-            </div>
-            <div class="swatch">
-              <span class="swatch__chip swatch__chip--muted"></span>
-              <span>Muted</span>
-            </div>
-            <div class="swatch">
-              <span class="swatch__chip swatch__chip--border"></span>
-              <span>Rule</span>
-            </div>
-            <div class="swatch">
-              <span class="swatch__chip swatch__chip--accent"></span>
-              <span>Lime</span>
-            </div>
-          </div>
-          <p class="mono-sm dim" style="margin-top: 1rem;">
-            Two themes: graphite and paper. Lime is a signal, never a surface.
-          </p>
-        </div>
-
-        <div class="colophon-block">
-          <h3>Construction</h3>
-          <p>
-            Static HTML, CSS custom properties and a small amount of
-            JavaScript for theme, navigation, search and reading progress. The
-            site works without JavaScript; the enhancements are optional.
-          </p>
-          <p class="mono" style="margin-top: 0.85rem;">
-            No trackers · no cookies · no third-party fonts
-          </p>
-        </div>
-      </div>
     </div>
   </section>
 </BaseLayout>

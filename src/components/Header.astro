@@ -7,18 +7,6 @@ const current = (href: string) => (isActive(href, pathname) ? "page" : undefined
 ---
 
 <header class="masthead" id="top">
-  <div class="masthead__utility">
-    <div class="shell masthead__utility-inner">
-      <p class="masthead__meta">Independent journal — est. {SITE.established}</p>
-      <p class="masthead__statement">{SITE.tagline}</p>
-      <div class="masthead__tools">
-        <span class="masthead__edition">No. {SITE.edition} — {SITE.season}</span>
-        <a class="masthead__tool-link" href="/search">Search</a>
-        <ThemeToggle />
-      </div>
-    </div>
-  </div>
-
   <div class="shell masthead__row">
     <a class="wordmark" href="/" aria-label="Under the Hood — home">
       <span class="wordmark__title">
@@ -27,35 +15,57 @@ const current = (href: string) => (isActive(href, pathname) ? "page" : undefined
       <span class="wordmark__sub">{SITE.subtitle}</span>
     </a>
 
-    <nav class="primary-nav" aria-label="Primary">
-      <ul>
-        {
-          NAV.map((item) => (
-            <li>
-              <a
-                class="nav__link"
-                href={item.href}
-                aria-current={current(item.href)}
-              >
-                <span class="nav__num" aria-hidden="true">{item.index}</span>
-                <span>{item.label}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
+    <div class="masthead__nav">
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          {
+            NAV.map((item) => (
+              <li>
+                <a
+                  class="nav__link"
+                  href={item.href}
+                  aria-current={current(item.href)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
 
-    <button
-      class="nav-toggle"
-      type="button"
-      aria-expanded="false"
-      aria-controls="mobile-nav"
-      data-nav-toggle
-    >
-      <span class="nav-toggle__lines" aria-hidden="true"></span>
-      <span data-nav-label>Menu</span>
-    </button>
+      <div class="masthead__tools">
+        <a class="icon-link" href="/search" aria-label="Search" title="Search">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="6.9" cy="6.9" r="4.35" stroke="currentColor" stroke-width="1.2"></circle>
+            <path d="M10.2 10.2 14 14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path>
+          </svg>
+        </a>
+        <a
+          class="icon-link"
+          href={`mailto:${SITE.email}`}
+          aria-label="Email the editors"
+          title="Email"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.9" y="3.4" width="12.2" height="9.2" rx="1.2" stroke="currentColor" stroke-width="1.2"></rect>
+            <path d="m2.7 4.4 5.3 4.05L13.3 4.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+        <ThemeToggle />
+      </div>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-nav-toggle
+      >
+        <span class="nav-toggle__lines" aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
 
   <div class="mobile-nav" id="mobile-nav" data-mobile-nav>
@@ -65,8 +75,7 @@ const current = (href: string) => (isActive(href, pathname) ? "page" : undefined
           NAV.map((item) => (
             <li>
               <a href={item.href} aria-current={current(item.href)}>
-                <span class="nav__num" aria-hidden="true">{item.index}</span>
-                <span>{item.label}</span>
+                {item.label}
               </a>
             </li>
           ))

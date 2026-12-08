@@ -8,11 +8,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 >
   <section class="search-shell">
     <div class="shell">
-      <div class="page-head__label">
-        <span class="label">Search</span>
-        <span class="mono-sm dim">Full text · local index</span>
-      </div>
-
       <h1 class="sr-only">Search the journal</h1>
 
       <form class="search-form" role="search" data-search-form>
@@ -31,7 +26,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
       <div class="search-status" aria-live="polite">
         <span data-search-count>Loading index…</span>
-        <span data-search-state class="dim">Local only — no queries leave this page</span>
       </div>
 
       <div data-search-results>
@@ -83,7 +77,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     const input = document.querySelector("[data-search-input]") as HTMLInputElement | null;
     const resultsRegion = document.querySelector("[data-search-results]") as HTMLElement | null;
     const countLabel = document.querySelector("[data-search-count]") as HTMLElement | null;
-    const stateLabel = document.querySelector("[data-search-state]") as HTMLElement | null;
 
     if (form && input && resultsRegion && countLabel) {
       let docs: SearchDoc[] = [];
@@ -345,14 +338,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         .then((data) => {
           docs = data;
           ready = true;
-          if (stateLabel) {
-            stateLabel.textContent = "Local only — no queries leave this page";
-          }
           runSearch(initial);
         })
         .catch(() => {
           countLabel!.textContent = "Index unavailable";
-          if (stateLabel) stateLabel.textContent = "The search index could not be loaded";
           resultsRegion!.replaceChildren();
           renderEmpty("");
         });

@@ -145,14 +145,6 @@ hr {
   flex: none;
 }
 
-.label--bare::before {
-  display: none;
-}
-
-.label--ink {
-  color: var(--accent-ink);
-}
-
 .accent-ink {
   color: var(--accent-ink);
 }

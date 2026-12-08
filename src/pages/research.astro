@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { TOPICS } from "../lib/topics";
 
 const reading = [
   {
@@ -80,7 +79,6 @@ const questions = [
   },
 ];
 
-const fields = TOPICS.map((topic) => topic.name).join(" · ");
 ---
 
 <BaseLayout
@@ -89,11 +87,6 @@ const fields = TOPICS.map((topic) => topic.name).join(" · ");
 >
   <header class="page-head">
     <div class="shell">
-      <div class="page-head__label">
-        <span class="label">Research desk</span>
-        <span class="mono-sm dim">Reading · questions · sources</span>
-      </div>
-
       <div class="grid">
         <h1 class="page-head__title">The questions we keep returning to.</h1>
         <aside class="page-head__aside">
@@ -102,7 +95,6 @@ const fields = TOPICS.map((topic) => topic.name).join(" · ");
             collects the foundational texts we return to and the questions
             that organise the commissioning calendar.
           </p>
-          <p class="page-head__meta mono-sm">{fields}</p>
         </aside>
       </div>
     </div>
@@ -157,9 +149,8 @@ const fields = TOPICS.map((topic) => topic.name).join(" · ");
     <div class="shell">
       <div class="section-head">
         <h2 class="section-head__title" id="reading-list">
-          <span class="section-head__index">01</span> The reading desk
+          The reading desk
         </h2>
-        <span class="section-head__note">Eight texts · one shelf</span>
       </div>
 
       <ol class="reading-list">
@@ -187,9 +178,8 @@ const fields = TOPICS.map((topic) => topic.name).join(" · ");
     <div class="shell">
       <div class="section-head">
         <h2 class="section-head__title" id="open-questions">
-          <span class="section-head__index">02</span> Open questions
+          Open questions
         </h2>
-        <span class="section-head__note">Working list · not exhaustive</span>
       </div>
 
       <ol class="open-questions">
@@ -207,16 +197,4 @@ const fields = TOPICS.map((topic) => topic.name).join(" · ");
       </ol>
     </div>
   </section>
-
-  <div class="desk-strip">
-    <div class="shell desk-strip__inner">
-      <p class="desk-strip__text">
-        A question is not a finding. <strong>It is an invitation to look
-        closer.</strong>
-      </p>
-      <a class="text-link" href="/essays">
-        Read the essays <span class="arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
-  </div>
 </BaseLayout>

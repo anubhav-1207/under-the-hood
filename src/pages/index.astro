@@ -17,10 +17,6 @@ const articles = await getArticles();
 const featured = await getFeatured();
 const latest = articles.filter((article) => article.id !== featured?.id).slice(0, 5);
 const counts = topicCounts(articles);
-const totalMinutes = articles.reduce((sum, article) => {
-  const match = readingLabel(article.body).match(/^(\d+)/);
-  return sum + (match ? Number(match[1]) : 0);
-}, 0);
 ---
 
 <BaseLayout>
@@ -28,10 +24,7 @@ const totalMinutes = articles.reduce((sum, article) => {
     <div class="shell">
       <div class="intro__bar">
         <span class="label">Issue {SITE.edition} — {SITE.season}</span>
-        <div class="intro__bar-meta">
-          <span class="mono-sm dim">{articles.length} essays</span>
-          <span class="mono-sm dim">≈ {totalMinutes} minutes</span>
-        </div>
+        <span class="mono-sm dim">{articles.length} essays</span>
       </div>
 
       <div class="grid">
@@ -42,7 +35,6 @@ const totalMinutes = articles.reduce((sum, article) => {
         </h1>
 
         <aside class="intro__aside">
-          <p class="intro__aside-label label label--bare">The premise</p>
           <p class="intro__desc">
             Software is a stack of decisions made by other people. This journal
             takes the stack apart — <strong>languages, machines, algorithms and
@@ -50,9 +42,8 @@ const totalMinutes = articles.reduce((sum, article) => {
             with the reasoning intact.
           </p>
           <div class="intro__aside-foot">
-            <a class="text-link" href="/about">
-              Read the desk <span class="arrow" aria-hidden="true">→</span>
-            </a>
+            <a class="text-link" href="/about">About the journal</a>
+            <a class="text-link" href={`mailto:${SITE.email}`}>Write to us</a>
           </div>
         </aside>
       </div>
@@ -74,10 +65,6 @@ const totalMinutes = articles.reduce((sum, article) => {
 
           <div class="feature__grid">
             <div class="feature__body">
-              <p class="feature__kicker">
-                <span class="feature__no">Essay {articleNumber(featured)}</span>
-                <span>{featured.data.disciplines.length} disciplines</span>
-              </p>
               <h2 class="feature__title" id="featured-title">
                 <a href={articleHref(featured)}>{featured.data.title}</a>
               </h2>
@@ -85,7 +72,6 @@ const totalMinutes = articles.reduce((sum, article) => {
               <div class="feature__meta mono-sm">
                 <span>{featured.data.author}</span>
                 <span>{readingLabel(featured.body)}</span>
-                <span>{formatDateShort(featured.data.publishedAt)}</span>
               </div>
               <a class="text-link feature__link" href={articleHref(featured)}>
                 Read the essay <span class="arrow" aria-hidden="true">→</span>
@@ -100,9 +86,7 @@ const totalMinutes = articles.reduce((sum, article) => {
   <section class="section" aria-labelledby="latest-title">
     <div class="shell">
       <div class="section-head">
-        <h2 class="section-head__title" id="latest-title">
-          <span class="section-head__index">02</span> Latest writing
-        </h2>
+        <h2 class="section-head__title" id="latest-title">Latest writing</h2>
         <a class="text-link" href="/essays">
           All essays <span class="arrow" aria-hidden="true">→</span>
         </a>
@@ -111,7 +95,7 @@ const totalMinutes = articles.reduce((sum, article) => {
       <ol class="article-list">
         {
           latest.map((article) => (
-            <ArticleRow article={article} showDescription />
+            <ArticleRow article={article} compact />
           ))
         }
       </ol>
@@ -121,28 +105,20 @@ const totalMinutes = articles.reduce((sum, article) => {
   <section class="section" aria-labelledby="disciplines-title">
     <div class="shell">
       <div class="section-head">
-        <h2 class="section-head__title" id="disciplines-title">
-          <span class="section-head__index">03</span> Disciplines
-        </h2>
-        <span class="section-head__note">{TOPICS.length} fields · open index</span>
+        <h2 class="section-head__title" id="disciplines-title">Disciplines</h2>
+        <a class="text-link" href="/topics">
+          All topics <span class="arrow" aria-hidden="true">→</span>
+        </a>
       </div>
 
       <div class="discipline-table">
-        <div class="discipline-head" aria-hidden="true">
-          <span>No.</span>
-          <span>Field</span>
-          <span>Scope</span>
-          <span>Essays</span>
-          <span></span>
-        </div>
         {
           TOPICS.map((topic) => (
             <a class="discipline-row" href={`/topics/${topic.slug}`}>
-              <span class="discipline-row__num">{topic.index}</span>
               <span class="discipline-row__name">{topic.name}</span>
-              <span class="discipline-row__scope">{topic.scope}</span>
               <span class="discipline-row__count">
-                {String(counts[topic.slug] ?? 0).padStart(2, "0")} filed
+                {String(counts[topic.slug] ?? 0).padStart(2, "0")}{" "}
+                {(counts[topic.slug] ?? 0) === 1 ? "essay" : "essays"}
               </span>
               <span class="discipline-row__arrow" aria-hidden="true">→</span>
             </a>
@@ -151,39 +127,4 @@ const totalMinutes = articles.reduce((sum, article) => {
       </div>
     </div>
   </section>
-
-  <section class="quote-band" aria-label="Editorial statement">
-    <div class="shell">
-      <div class="grid quote-band__grid">
-        <div class="quote-band__label">
-          <span class="label label--ink">Editor's note</span>
-        </div>
-        <div class="quote-band__body">
-          <blockquote>
-            <p class="quote-band__text">
-              “An abstraction is not a lie if you know what it is hiding. The
-              work is to know.”
-            </p>
-            <footer class="quote-band__cite">
-              <span>The editors</span>
-              <span>— Issue {SITE.edition}, {SITE.season}</span>
-            </footer>
-          </blockquote>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="desk-strip">
-    <div class="shell desk-strip__inner">
-      <p class="desk-strip__text">
-        Read slowly. <strong>No feed, no notifications, no algorithmic
-        ordering.</strong> Essays arrive in issues and remain where they are.
-      </p>
-      <a class="text-link" href="/archive">
-        Browse the archive <span class="arrow" aria-hidden="true">→</span>
-      </a>
-    </div>
-  </div>
-
 </BaseLayout>

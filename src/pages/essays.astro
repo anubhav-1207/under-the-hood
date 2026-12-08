@@ -2,22 +2,10 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleRow from "../components/ArticleRow.astro";
 import { TOPICS } from "../lib/topics";
-import {
-  formatDateShort,
-  getArticles,
-  readingLabel,
-  topicCounts,
-} from "../lib/content";
-import { SITE } from "../config";
+import { getArticles, topicCounts } from "../lib/content";
 
 const articles = await getArticles();
 const counts = topicCounts(articles);
-const newest = articles[0];
-const oldest = articles[articles.length - 1];
-const minutes = articles.reduce((sum, article) => {
-  const match = readingLabel(article.body).match(/^(\d+)/);
-  return sum + (match ? Number(match[1]) : 0);
-}, 0);
 ---
 
 <BaseLayout
@@ -26,11 +14,6 @@ const minutes = articles.reduce((sum, article) => {
 >
   <header class="page-head">
     <div class="shell">
-      <div class="page-head__label">
-        <span class="label">The index</span>
-        <span class="mono-sm dim">Issues 01 — {SITE.edition}</span>
-      </div>
-
       <div class="grid">
         <h1 class="page-head__title">Essays, in order of appearance.</h1>
         <aside class="page-head__aside">
@@ -38,9 +21,6 @@ const minutes = articles.reduce((sum, article) => {
             Six long-form essays per issue, each built around one question
             about how computing actually works. No listicles, no hot takes,
             no sponsored posts.
-          </p>
-          <p class="page-head__meta mono-sm">
-            {articles.length} essays · {minutes} minutes · {TOPICS.length} fields
           </p>
         </aside>
       </div>
@@ -69,15 +49,6 @@ const minutes = articles.reduce((sum, article) => {
           ))
         }
       </ol>
-
-      {
-        newest && oldest && (
-          <p class="mono-sm dim" style="margin-top: 1.5rem;">
-            Span: {formatDateShort(oldest.data.publishedAt)} —{" "}
-            {formatDateShort(newest.data.publishedAt)}
-          </p>
-        )
-      }
     </div>
   </section>
 </BaseLayout>

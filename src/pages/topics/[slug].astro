@@ -24,17 +24,12 @@ const articles = await getArticlesByTopic(topic.slug);
 >
   <header class="page-head">
     <div class="shell">
-      <div class="page-head__label">
-        <span class="label">Discipline {topic.index}</span>
-        <a class="mono-sm dim" href="/topics">All topics ↑</a>
-      </div>
-
       <div class="grid">
         <h1 class="page-head__title">{topic.name}</h1>
         <aside class="page-head__aside">
           <p class="page-head__desc">{topic.description}</p>
           <p class="page-head__meta mono-sm">
-            {String(count).padStart(2, "0")} essays filed · {topic.scope}
+            {String(count).padStart(2, "0")} essays filed
           </p>
         </aside>
       </div>
@@ -73,9 +68,8 @@ const articles = await getArticlesByTopic(topic.slug);
     <div class="shell">
       <div class="section-head">
         <h2 class="section-head__title" id="topic-questions">
-          <span class="section-head__index">Q</span> Open questions
+          Open questions
         </h2>
-        <span class="section-head__note">Not a syllabus</span>
       </div>
 
       <ol class="open-questions">
