@@ -30,6 +30,7 @@ main:focus {
 
 .section--flush {
   border-top: 0;
+  padding-block-start: 0;
 }
 
 .stack {
