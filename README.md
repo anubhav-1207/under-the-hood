@@ -10,7 +10,7 @@ A production-quality static publication built with Astro 7, MDX and hand-written
 
 ## What is here
 
-- A homepage with a typographic introduction, a featured essay plate, a numbered index of recent writing, a discipline table and an editorial statement.
+- A homepage with a typographic introduction, a featured essay, a numbered index of recent writing, a discipline table and an editorial statement.
 - Six long-form essays on programming languages, systems, architecture, algorithms, mathematics and machine learning.
 - A full article system: metadata rails, a sticky table of contents, reading progress, copyable syntax-highlighted code, figures, pull quotes, notes, footnotes, references, related reading and previous/next navigation.
 - An essays index, discipline pages with open questions, a year-grouped archive, a research desk, an about page and a 404.
@@ -41,7 +41,7 @@ Requires Node.js 22 or newer.
 ```
 src/
 ├── components/           # Header, footer, article apparatus, diagrams
-│   └── diagrams/         # Seven hand-drawn SVG plates
+│   └── diagrams/         # Six hand-drawn SVG plates
 ├── content/
 │   └── articles/         # Six MDX essays
 ├── layouts/

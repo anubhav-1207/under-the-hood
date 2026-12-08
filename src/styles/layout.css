@@ -675,3 +675,30 @@ main:focus {
     font-size: 0.5rem;
   }
 }
+
+@media (max-width: 360px) {
+  .masthead__row {
+    gap: 0.75rem;
+  }
+
+  .wordmark__title {
+    font-size: 1.2rem;
+  }
+
+  .wordmark__sub {
+    font-size: 0.45rem;
+    letter-spacing: 0.07em;
+  }
+
+  .nav-toggle {
+    gap: 0.4rem;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.55rem;
+  }
+
+  .section-head {
+    flex-wrap: wrap;
+    align-items: baseline;
+    row-gap: 0.35rem;
+  }
+}

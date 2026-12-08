@@ -95,13 +95,8 @@
   align-items: center;
 }
 
-.feature__visual {
-  grid-column: 1 / span 7;
-  min-width: 0;
-}
-
 .feature__body {
-  grid-column: 8 / -1;
+  grid-column: 1 / span 9;
   min-width: 0;
 }
 
@@ -148,6 +143,7 @@
 }
 
 .feature__deck {
+  max-width: 62ch;
   font-size: 0.97rem;
   line-height: 1.66;
   color: var(--text-2);
@@ -174,52 +170,6 @@
 
 .feature__link {
   margin-top: 1.5rem;
-}
-
-/* --- Technical plates ---------------------------------------------------- */
-
-.plate {
-  position: relative;
-  background: var(--surface);
-  border: var(--rule-strong);
-  border-radius: var(--radius-xs);
-  overflow: hidden;
-}
-
-.plate__head,
-.plate__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.55rem 0.8rem;
-  font-family: var(--font-mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-.plate__head {
-  border-bottom: var(--rule);
-}
-
-.plate__foot {
-  border-top: var(--rule);
-}
-
-.plate__head span:last-child,
-.plate__foot span:last-child {
-  color: var(--accent-ink);
-}
-
-.plate__body {
-  padding: clamp(1rem, 2.6vw, 2rem);
-}
-
-.plate__body svg {
-  width: 100%;
-  height: auto;
 }
 
 /* --- Diagrams ------------------------------------------------------------ */
@@ -1241,14 +1191,6 @@
   .intro__aside {
     grid-column: 9 / -1;
   }
-
-  .feature__visual {
-    grid-column: 1 / span 7;
-  }
-
-  .feature__body {
-    grid-column: 8 / -1;
-  }
 }
 
 @media (max-width: 960px) {
@@ -1287,13 +1229,8 @@
     align-items: start;
   }
 
-  .feature__visual {
-    grid-column: 1 / -1;
-  }
-
   .feature__body {
     grid-column: 1 / -1;
-    margin-top: 0.5rem;
   }
 
   .feature__topline {
@@ -1447,10 +1384,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.4rem;
-  }
-
-  .feature__visual .plate__foot {
-    display: none;
   }
 
   .article-row__desc {

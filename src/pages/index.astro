@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleRow from "../components/ArticleRow.astro";
-import Frontispiece from "../components/diagrams/Frontispiece.astro";
 import { SITE } from "../config";
 import { TOPICS } from "../lib/topics";
 import {
@@ -75,22 +74,6 @@ const totalMinutes = articles.reduce((sum, article) => {
           </div>
 
           <div class="feature__grid">
-            <div class="feature__visual">
-              <div class="plate">
-                <div class="plate__head">
-                  <span>Plate 01</span>
-                  <span>Source → Execution</span>
-                </div>
-                <div class="plate__body">
-                  <Frontispiece />
-                </div>
-                <div class="plate__foot">
-                  <span>Compilation pipeline</span>
-                  <span>Fig. 0.1</span>
-                </div>
-              </div>
-            </div>
-
             <div class="feature__body">
               <p class="feature__kicker">
                 <span class="feature__no">Essay {articleNumber(featured)}</span>
