@@ -1,0 +1,215 @@
+---
+title: "The Difference Between an Interpreter and a Compiler"
+description: "Both read your source code. Both produce behaviour. The difference is where translation stops — and that boundary is a design decision, not a binary property of a language."
+number: 1
+publishedAt: 2026-08-03
+author: "Mira Halvorsen"
+authorRole: "Editor, programming languages"
+disciplines: ["programming-languages", "systems-engineering"]
+tags: ["Compilers", "Interpreters", "Bytecode", "Just-in-Time"]
+featured: false
+---
+
+import Figure from "../../components/Figure.astro";
+import PullQuote from "../../components/PullQuote.astro";
+import Note from "../../components/Note.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import References from "../../components/References.astro";
+import CompilerInterpreterDiagram from "../../components/diagrams/CompilerInterpreterDiagram.astro";
+
+The distinction between an interpreter and a compiler is usually taught as a binary. A compiler translates source code into machine code before the program runs. An interpreter executes source code directly. Python is interpreted; C is compiled. The taxonomy is useful for a first lecture and misleading thereafter.
+
+The problem is that almost every modern language implementation does both. CPython compiles Python source to bytecode before executing it. The JVM compiles Java bytecode to machine code at run time. V8 compiles JavaScript to bytecode, interprets the bytecode, and then optimises hot functions to machine code. A C compiler translates source to assembly, and the assembler translates assembly to object code, and the linker combines objects into an executable. Which of those stages is "compilation" and which is "interpretation" depends on where you draw the line.
+
+A better framing is to ask two questions separately. What is the unit of translation? And when does translation happen? The answers describe an implementation more precisely than the compiler/interpreter label.
+
+## Two verbs
+
+**Translation** is the act of converting a program from one representation to another while preserving its meaning. **Execution** is the act of performing the behaviour that the program describes. A compiler performs translation ahead of time and produces an artefact. An interpreter performs execution by walking a representation and carrying out its operations.
+
+The two activities are not opposites. A compiler still has to define what the translated program means, and an interpreter still has to translate the source into something it can walk. The interesting question is not "which one is this?" but "what is translated, into what, and when?"
+
+<Figure number={1} caption="Interpreters and compilers share a front end. The difference is where translation stops. A tree-walking interpreter executes the syntax tree directly; a bytecode interpreter translates the tree to portable instructions; a compiler translates it to machine code. Hybrid implementations combine all three.">
+  <CompilerInterpreterDiagram />
+</Figure>
+
+## The shared front end
+
+Every implementation begins by turning characters into tokens and tokens into a syntax tree. The lexer and parser are the same in kind whether the next stage is an evaluator or a code generator. The tree captures the structure of the program: which expressions are nested inside which, which names are bound where, which statements follow which.
+
+<CodeBlock
+  lang="python"
+  label="Python"
+  title="front_end.py"
+  lines
+  code={`
+import ast
+
+source = """
+def square(x):
+    return x * x
+
+total = 0
+for value in range(5):
+    total += square(value)
+"""
+
+tree = ast.parse(source)
+
+for node in ast.walk(tree):
+    print(type(node).__name__)
+`}
+/>
+
+The output names the node types: `Module`, `FunctionDef`, `arguments`, `Return`, `BinOp`, `Name`, `Assign`, `For`, and so on. This is not a pedagogical toy. CPython's parser produces an abstract syntax tree, then compiles it to bytecode. The `ast` module exposes the tree because tools — linters, formatters, type checkers — need to inspect it.
+
+The front end is where most language features are defined: operator precedence, scoping rules, syntactic sugar. Two implementations that share a front end will agree on which programs are syntactically valid. They may still disagree on what the programs mean, because meaning is supplied by the back end.
+
+## Interpreters
+
+A **tree-walking interpreter** evaluates the syntax tree directly. Each node type has an evaluation rule: a literal returns its value, a binary node evaluates its children and applies the operator, a function call creates a new environment and evaluates the body. This is the simplest way to give a language meaning, and it is how many teaching interpreters work.
+
+<CodeBlock
+  lang="python"
+  label="Python"
+  title="tree_walk.py"
+  lines
+  code={`
+def evaluate(node, env):
+    match node:
+        case ast.Constant(value=value):
+            return value
+        case ast.Name(id=name):
+            return env[name]
+        case ast.BinOp(left=left, op=op, right=right):
+            a = evaluate(left, env)
+            b = evaluate(right, env)
+            match op:
+                case ast.Add(): return a + b
+                case ast.Sub(): return a - b
+                case ast.Mult(): return a * b
+                case ast.Div(): return a / b
+        case ast.Call(func=func, args=args):
+            fn = evaluate(func, env)
+            values = [evaluate(arg, env) for arg in args]
+            return fn(*values)
+        case _:
+            raise NotImplementedError(type(node).__name__)
+`}
+/>
+
+A **bytecode interpreter** translates the tree into a linear sequence of instructions for a virtual machine, then executes those instructions in a loop. The translation happens before execution, but the target is not the physical machine. The bytecode is portable across architectures, which is why the same Python `.pyc` file can run on x86-64 and ARM. The cost is an extra dispatch step per instruction.
+
+<CodeBlock
+  lang="python"
+  label="Bytecode"
+  title="dis.dis(square)"
+  lines
+  code={`
+  2           0 RESUME                   0
+
+  3           2 LOAD_FAST                0 (x)
+              4 LOAD_FAST                0 (x)
+              6 BINARY_OP                5 (*)
+             10 RETURN_VALUE
+`}
+/>
+
+This is real CPython bytecode, produced by `dis`. The instruction set is stack-based: `LOAD_FAST` pushes a local, `BINARY_OP` pops two values and pushes the result, `RETURN_VALUE` returns the top of the stack. The interpreter loop dispatches on the opcode and updates the stack. The overhead is the dispatch itself and the lack of type specialisation; the advantage is portability, simplicity and a stable interface for tools.[^1]
+
+A **just-in-time compiler** begins as a bytecode interpreter and compiles hot code to machine code while the program runs. The compiled code can be specialised to the types observed at run time, which is why JavaScript engines can outperform naive interpreters by a large margin. The cost is complexity: the runtime must profile, decide when to compile, manage deoptimisation, and preserve semantics across the boundary between interpreted and compiled code.
+
+<Note label="Interpretation is not necessarily slow">
+  A well-written bytecode interpreter can be fast enough for many workloads, and a JIT can be slower than an interpreter for short-running programs because compilation costs time. The right question is not "which is faster?" but "what is the distribution of execution time?" A program that runs for milliseconds may never amortise JIT compilation. A server that runs for days almost certainly will.
+</Note>
+
+## Compilers
+
+A **compiler** translates the program into a representation that the target machine can execute directly. The output may be assembly, object code, another language, or bytecode. The defining feature is that translation happens before execution and produces an artefact that can be stored, inspected and run later.
+
+A modern compiler is a pipeline. The front end parses and type-checks. The middle end lowers the program to an intermediate representation and applies optimisations: constant folding, dead-code elimination, inlining, loop transformations. The back end selects instructions, allocates registers and emits machine code.
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="optimise.c"
+  lines
+  code={`
+int sum_squares(int n) {
+    int total = 0;
+    for (int i = 0; i < n; i++) {
+        total += i * i;
+    }
+    return total;
+}
+`}
+/>
+
+Compiled with `-O2`, the loop may be transformed into a closed-form expression or vectorised, depending on the target and the compiler's cost model. The source-level loop is a specification of a computation; the compiler is free to compute it differently as long as the observable behaviour is preserved. This freedom is the source of both the performance and the difficulty of compiler correctness.
+
+<CodeBlock
+  lang="console"
+  label="Terminal"
+  title="gcc -O2 -S optimise.c"
+  code={`
+sum_squares:
+    testl   %edi, %edi
+    jle     .L4
+    ...
+    ; vectorised loop body, omitted for brevity
+.L4:
+    xorl    %eax, %eax
+    ret
+`}
+/>
+
+The compiler does not "understand" the program in the way a human does. It applies local rewrites that are justified by algebraic identities and the language's semantics. The rewrites are validated by proofs, testing, or both. When they are wrong, the result is a miscompilation: a program that was correct at the source level but behaves incorrectly after translation. Miscompilations are rare, which is a testament to the engineering, but they are not impossible.
+
+## The boundary is porous
+
+The compiler/interpreter distinction assumes that translation and execution are separate phases. Many implementations refuse that assumption.
+
+- **Transpilers** translate one high-level language to another. TypeScript to JavaScript, Sass to CSS, Babel transforms. The output is then compiled or interpreted by another engine.[^2]
+- **Bytecode compilers** translate source to bytecode, and a virtual machine interprets the bytecode. Is that compilation or interpretation? Both descriptions are accurate at different levels.
+- **JIT compilers** translate at run time, guided by profiling. The same function may be interpreted, then compiled, then recompiled with a different optimisation strategy.
+- **Partial evaluators** and **staged compilers** perform translation during execution, specialising a program to known inputs.
+
+Even a classical ahead-of-time compiler relies on a runtime. A C program calls `printf`, which is implemented in a library, which calls `write`, which enters the kernel. The compiler translated the program, but the program's behaviour depends on code that was translated separately and linked later. "Ahead-of-time" describes the translation schedule, not the absence of a runtime.
+
+<Note label="The JVM is a case study">
+  Java source is compiled to bytecode ahead of time. The JVM interprets the bytecode, profiles it, and compiles hot methods to machine code. The same bytecode can run on a phone, a server and an embedded device, with different JIT strategies. The language is neither purely compiled nor purely interpreted; the implementation is a hybrid, and the boundary moves while the program runs.
+</Note>
+
+## Consequences for the programmer
+
+The implementation strategy affects the properties a programmer cares about, often more than the language syntax.
+
+**Startup time.** An ahead-of-time compiled program starts executing immediately. A bytecode interpreter must parse and compile before running. A JIT must interpret first and compile later, so short programs pay for compilation they never use. This is why command-line tools are often written in compiled languages and why serverless platforms care about cold-start time.
+
+**Peak performance.** A JIT can specialise to the actual types and control flow of a running program, sometimes outperforming an ahead-of-time compiler that must handle every possible input. An ahead-of-time compiler can spend more time on whole-program optimisation because it does not pay a compile-time cost on every run.
+
+**Portability.** Bytecode is portable across architectures; machine code is not. A language that compiles to bytecode can distribute one artefact for many platforms. A language that compiles to machine code must compile separately for each target, or ship a runtime that does the translation.
+
+**Debuggability.** Source-level debuggers must map machine state back to source positions. Interpreters have a direct correspondence; optimising compilers may reorder, inline and eliminate code, which makes the mapping approximate. This is why optimised builds are harder to debug and why debug builds disable many optimisations.
+
+**Distribution.** A compiled binary depends on the target's ABI, libraries and loader. A bytecode artefact depends on a runtime. Neither is universally portable. WebAssembly is an attempt to define a portable target that is neither a high-level language nor a physical instruction set, with a sandboxed execution model.
+
+<Note label="Semantics come first">
+  Before arguing about performance, agree on semantics. Two implementations that disagree about integer overflow, evaluation order or exception handling are not competing on speed; they are implementing different languages. The specification is the contract, and the implementation strategy is an engineering choice about how to satisfy it.
+</Note>
+
+The useful taxonomy is therefore not two boxes but three questions. What is the translation target: tree, bytecode, machine code or another language? When does translation happen: ahead of time, at load time, or during execution? What is the execution model: tree walk, virtual machine, or native code? A language implementation is a point in that space, and the point can move while the program runs.
+
+<References
+  items={[
+    { authors: "Alfred V. Aho, Monica S. Lam, Ravi Sethi and Jeffrey D. Ullman", title: "Compilers: Principles, Techniques, and Tools", year: "2006", publisher: "Pearson" },
+    { authors: "Robert Nystrom", title: "Crafting Interpreters", year: "2021", publisher: "Genever Benning", url: "https://craftinginterpreters.com" },
+    { authors: "Harold Abelson and Gerald Jay Sussman", title: "Structure and Interpretation of Computer Programs", year: "1996", publisher: "MIT Press" },
+    { authors: "Tim Lindholm, Frank Yellin, Gilad Bracha and Alex Buckley", title: "The Java Virtual Machine Specification", year: "2023", publisher: "Oracle" },
+    { authors: "Andreas Haas et al.", title: "Bringing the Web up to Speed with WebAssembly", year: "2017", note: "PLDI 2017." },
+  ]}
+/>
+
+[^1]: The `dis` module's output can vary between Python versions. The example is from CPython 3.12, which introduced the `RESUME` instruction and changed the operand encoding for some opcodes. The structure — load, operate, return — is stable across versions.
+
+[^2]: A transpiler is a compiler whose target language is another high-level language. The distinction is about the target, not the technique. Babel, the TypeScript compiler and the Closure Compiler all perform parsing, transformation and code generation; only the output format differs.

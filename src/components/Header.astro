@@ -1,0 +1,86 @@
+---
+import { NAV, SITE, isActive } from "../config";
+import ThemeToggle from "./ThemeToggle.astro";
+
+const pathname = Astro.url.pathname;
+const current = (href: string) => (isActive(href, pathname) ? "page" : undefined);
+---
+
+<header class="masthead" id="top">
+  <div class="masthead__utility">
+    <div class="shell masthead__utility-inner">
+      <p class="masthead__meta">Independent journal — est. {SITE.established}</p>
+      <p class="masthead__statement">{SITE.tagline}</p>
+      <div class="masthead__tools">
+        <span class="masthead__edition">No. {SITE.edition} — {SITE.season}</span>
+        <a class="masthead__tool-link" href="/search">Search</a>
+        <ThemeToggle />
+      </div>
+    </div>
+  </div>
+
+  <div class="shell masthead__row">
+    <a class="wordmark" href="/" aria-label="Under the Hood — home">
+      <span class="wordmark__title">
+        Under the Hood<span class="wordmark__mark" aria-hidden="true"></span>
+      </span>
+      <span class="wordmark__sub">{SITE.subtitle}</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a
+                class="nav__link"
+                href={item.href}
+                aria-current={current(item.href)}
+              >
+                <span class="nav__num" aria-hidden="true">{item.index}</span>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-nav"
+      data-nav-toggle
+    >
+      <span class="nav-toggle__lines" aria-hidden="true"></span>
+      <span data-nav-label>Menu</span>
+    </button>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav>
+    <div class="shell">
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={item.href} aria-current={current(item.href)}>
+                <span class="nav__num" aria-hidden="true">{item.index}</span>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</header>
+
+<noscript>
+  <style>
+    .primary-nav { display: block !important; }
+    .nav-toggle { display: none !important; }
+    .masthead__row { flex-wrap: wrap; row-gap: 0.75rem; }
+    .primary-nav ul { flex-wrap: wrap; }
+  </style>
+</noscript>

@@ -1,0 +1,226 @@
+---
+title: "Why Big O Notation Is Not the Whole Story"
+description: "Asymptotic analysis tells you how cost grows, not how long a program takes. Constants, memory hierarchy and input distribution decide which algorithm wins on real hardware."
+number: 2
+publishedAt: 2026-08-24
+author: "Priya Raman"
+authorRole: "Contributing editor, machine learning"
+disciplines: ["algorithms", "mathematics"]
+tags: ["Complexity", "Benchmarking", "Cache Locality", "Data Structures"]
+featured: false
+---
+
+import Figure from "../../components/Figure.astro";
+import PullQuote from "../../components/PullQuote.astro";
+import Note from "../../components/Note.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import References from "../../components/References.astro";
+import GrowthChart from "../../components/diagrams/GrowthChart.astro";
+
+Big O notation is one of the most useful ideas in computer science, and one of the most frequently misread. It describes the growth of a function as its input becomes large. It does not describe the running time of a program. The difference is not pedantry; it is the reason a theoretically worse algorithm sometimes finishes first, and why an optimisation that improves the asymptotic bound can make a program slower.
+
+This essay is not an argument against asymptotic analysis. It is an argument for reading it correctly. We will define what Big O actually says, examine what it omits, and look at two cases where the omitted factors dominate: array versus linked-list traversal, and the crossover between insertion sort and quicksort. Then we will discuss what to measure and how to avoid fooling yourself.
+
+## What the definition says
+
+Big O is a statement about an upper bound on growth. Formally, <span class="math-i">f(n) = O(g(n))</span> means that there exist positive constants <span class="math-i">c</span> and <span class="math-i">n<sub>0</sub></span> such that for all <span class="math-i">n ≥ n<sub>0</sub></span>:[^1]
+
+<div class="equation">
+  f(n) ≤ c · g(n)
+  <span class="equation__note">the definition of an asymptotic upper bound</span>
+</div>
+
+Three things are easy to miss. First, the bound is not required to be tight. Every linear function is also <span class="math-i">O(n<sup>2</sup>)</span>, because <span class="math-i">n ≤ n<sup>2</sup></span> for large enough <span class="math-i">n</span>. Second, the constants <span class="math-i">c</span> and <span class="math-i">n<sub>0</sub></span> are not specified; the notation says they exist, not what they are. Third, the statement is about the limit, not about any particular input size. An algorithm that is <span class="math-i">O(n<sup>2</sup>)</span> may be faster than an <span class="math-i">O(n)</span> algorithm for every input you will ever run.
+
+The last point is the source of most confusion. Asymptotic analysis deliberately discards the information that determines actual running time. That is what makes it portable: the same bound applies to a C implementation on a laptop and a Python implementation on a server. It is also what makes it insufficient for choosing an implementation.
+
+<Figure number={1} caption="Four growth functions on a logarithmic vertical axis. The ordering is asymptotic, but the vertical distances are not the constants. At small n, a function with a worse asymptotic bound can still be below a function with a better one.">
+  <GrowthChart />
+</Figure>
+
+## What the notation hides
+
+The constant factor is the obvious omission. A hash table lookup is expected <span class="math-i">O(1)</span>, but it involves hashing the key, probing a bucket, comparing keys and handling collisions. A balanced-tree lookup is <span class="math-i">O(log n)</span>, but each step is a pointer dereference and a comparison. For a small map, the tree may be faster because it avoids hashing and has better locality. For a large map, the constant factors of hashing are usually smaller, but the expected bound depends on the hash function and the adversary.
+
+The lower-order terms are the second omission. <span class="math-i">2n<sup>2</sup> + 1000n</span> is <span class="math-i">O(n<sup>2</sup>)</span>, but for <span class="math-i">n</span> below 500 the linear term dominates. This is why hybrid algorithms exist. Quicksort is <span class="math-i">O(n log n)</span> on average, but for small subarrays the overhead of recursion and partitioning outweighs the asymptotic advantage. Production sort implementations switch to insertion sort below a threshold, typically between 8 and 32 elements.
+
+The third omission is the memory hierarchy. Asymptotic analysis usually assumes a random-access machine in which every memory access costs the same. Real machines have caches, prefetchers and page tables. An algorithm that performs more operations but touches memory sequentially can beat an algorithm that performs fewer operations but jumps around. This is not a small effect. A cache miss can cost a hundred times more than a cache hit, so the effective cost of an operation depends on where its operands live.
+
+<Note label="The RAM model is a model">
+  The random-access machine is a useful abstraction, and many algorithms are analysed within it. The word "random" refers to the ability to access any address in constant time, not to randomness in the input. Real hardware approximates this model closely enough for many purposes, but the approximation breaks down for large data structures, concurrent code and workloads with irregular access patterns.
+</Note>
+
+## Arrays and linked lists
+
+Consider the problem of traversing a sequence of <span class="math-i">n</span> integers and summing them. An array and a linked list both require <span class="math-i">n</span> additions, so both are <span class="math-i">O(n)</span>. On paper they are equivalent. On a modern processor they are not.
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="traverse.c"
+  lines
+  code={`
+#include <stdlib.h>
+
+struct node {
+    int value;
+    struct node *next;
+};
+
+long sum_array(const int *values, size_t n) {
+    long total = 0;
+    for (size_t i = 0; i < n; i++) total += values[i];
+    return total;
+}
+
+long sum_list(const struct node *head) {
+    long total = 0;
+    for (const struct node *node = head; node; node = node->next)
+        total += node->value;
+    return total;
+}
+`}
+/>
+
+The array version reads contiguous memory. The processor fetches a cache line containing 16 integers and uses all of them. The hardware prefetcher detects the sequential pattern and fetches the next lines before they are needed. The linked-list version reads one node, then follows a pointer to an address that may be anywhere in memory. The next address is not known until the current node has been loaded, so the prefetcher cannot help. Each node is likely to be a separate cache miss.
+
+The asymptotic bound is the same. The constant factor differs by roughly the ratio of a cache hit to a cache miss, multiplied by the number of nodes per line. On a typical x86-64 machine, that ratio is large enough that an array traversal can be an order of magnitude faster. The linked list has other advantages — insertion at a known position is <span class="math-i">O(1)</span>, and nodes can be allocated independently — but traversal is not one of them. An implementation that chooses a linked list because "insertion is O(1)" and then traverses it in an inner loop has optimised the wrong operation.
+
+<Note label="Pointer chasing is a dependency chain">
+  The cost of following a pointer is not only the memory access. The address of the next load depends on the result of the current load, so the processor cannot overlap them. This creates a serial dependency chain: each iteration must wait for the previous one. An array traversal has independent loads that the processor can issue in parallel. The difference shows up in the instruction-level parallelism, not just the cache behaviour.
+</Note>
+
+## The quicksort crossover
+
+Quicksort is the standard example of an algorithm whose asymptotic advantage does not hold at small sizes. The recursive formulation partitions the array, recurses on both halves, and combines the results. For an array of 16 elements, the overhead of choosing a pivot, partitioning and making recursive calls can exceed the cost of a simple insertion sort, which has better constants and no recursion.
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="hybrid.c"
+  lines
+  code={`
+#define INSERTION_THRESHOLD 16
+
+static void insertion_sort(int *a, int lo, int hi) {
+    for (int i = lo + 1; i <= hi; i++) {
+        int value = a[i];
+        int j = i - 1;
+        while (j >= lo && a[j] > value) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = value;
+    }
+}
+
+static void quicksort(int *a, int lo, int hi) {
+    while (lo < hi) {
+        if (hi - lo < INSERTION_THRESHOLD) {
+            insertion_sort(a, lo, hi);
+            return;
+        }
+
+        int pivot = a[lo + (hi - lo) / 2];
+        int i = lo, j = hi;
+        while (i <= j) {
+            while (a[i] < pivot) i++;
+            while (a[j] > pivot) j--;
+            if (i <= j) {
+                int tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+                i++; j--;
+            }
+        }
+
+        /* Recurse into the smaller side, loop on the larger. */
+        if (j - lo < hi - i) {
+            quicksort(a, lo, j);
+            lo = i;
+        } else {
+            quicksort(a, i, hi);
+            hi = j;
+        }
+    }
+}
+`}
+/>
+
+The threshold is not a universal constant. It depends on the cost of a comparison, the cost of a swap, the cache behaviour of the data and the quality of the pivot. Implementations tune it empirically on the target platform. The point is not that 16 is correct; the point is that the asymptotic analysis does not tell you what the threshold should be. It tells you that both algorithms are <span class="math-i">O(n log n)</span> and <span class="math-i">O(n<sup>2</sup>)</span> respectively, and that the crossover exists somewhere.
+
+<Note label="Worst case still matters">
+  Quicksort's average case is <span class="math-i">O(n log n)</span>, but its worst case is <span class="math-i">O(n<sup>2</sup>)</span>. A deterministic pivot on already-sorted input can trigger the worst case. Randomised pivots or median-of-three selection make the worst case unlikely, but not impossible. An adversary who can choose the input can still force quadratic behaviour if the pivot strategy is predictable. This is why library sort implementations often use introsort, which switches to heapsort when the recursion depth exceeds a bound.[^2]
+</Note>
+
+## Expected, amortised and worst case
+
+Big O is often applied to the wrong quantity. A hash table lookup is expected <span class="math-i">O(1)</span>, not worst-case <span class="math-i">O(1)</span>. The expectation is over the hash function and the input distribution, and it assumes the hash function behaves randomly. If an adversary can generate keys that collide, the lookup degrades to <span class="math-i">O(n)</span>. The distinction matters for systems that accept untrusted input: a web server that stores request parameters in a hash table with a predictable hash function is vulnerable to algorithmic complexity attacks.
+
+Amortised analysis is a different kind of statement. A dynamic array that doubles its capacity has <span class="math-i">O(1)</span> amortised append, even though some appends cost <span class="math-i">O(n)</span> because they resize. The average is over a sequence of operations, not over random inputs. A single operation can still be expensive, which matters for latency-sensitive systems. An amortised bound is a statement about throughput, not about the worst-case pause.
+
+## Measuring instead of guessing
+
+The only way to know which algorithm is faster for a particular workload is to measure it. That sounds obvious, but measurement is easy to do badly. A benchmark that runs for a few milliseconds is dominated by startup costs. A benchmark that runs the same input repeatedly benefits from caches that would not be warm in production. A benchmark that measures wall-clock time includes scheduling noise.
+
+A useful measurement isolates the operation, runs long enough to be stable, varies the input size, and reports a distribution rather than a single number. Hardware performance counters can tell you whether the bottleneck is instructions, cache misses, branch mispredictions or memory bandwidth. Without that information, an optimisation is a guess.
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="benchmark.c"
+  lines
+  code={`
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+static void quicksort(int *a, int lo, int hi);
+
+static double now_seconds(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
+}
+
+int main(void) {
+    const int sizes[] = { 16, 64, 256, 1024, 4096, 16384 };
+    for (size_t s = 0; s < sizeof(sizes) / sizeof(sizes[0]); s++) {
+        int n = sizes[s];
+        int *data = malloc((size_t)n * sizeof(int));
+        for (int i = 0; i < n; i++) data[i] = n - i;
+
+        double start = now_seconds();
+        for (int repeat = 0; repeat < 1000; repeat++) {
+            for (int i = 0; i < n; i++) data[i] = n - i;
+            quicksort(data, 0, n - 1);
+        }
+        double elapsed = now_seconds() - start;
+
+        printf("%6d  %8.3f ms\\n", n, elapsed * 1000.0 / 1000.0);
+        free(data);
+    }
+    return 0;
+}
+`}
+/>
+
+This benchmark is still imperfect. The data is reset inside the timed loop, so the reset cost is included. The compiler may optimise away work whose result is unused. The input is reverse-sorted, which is a particular distribution. A real experiment would vary the distribution, separate setup from measurement, and use a statistical harness. The point is that the experiment, not the asymptotic bound, answers the question.
+
+## What Big O is still good for
+
+None of this makes asymptotic analysis obsolete. It is the right tool for reasoning about scalability: what happens when the input grows by a factor of ten, or a hundred, or a million. It is the right tool for comparing algorithms independently of a particular implementation. It is the right tool for identifying the difference between an algorithm that will eventually hit a wall and one that will not.
+
+The mistake is to treat the bound as a prediction of running time. A prediction requires the constants, the memory hierarchy, the input distribution and the implementation. Big O gives you the shape of the curve. The rest of performance engineering is about where the curve actually sits, and whether the part you care about is on it.
+
+<References
+  items={[
+    { authors: "Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest and Clifford Stein", title: "Introduction to Algorithms", year: "2022", publisher: "MIT Press" },
+    { authors: "Jon L. Bentley", title: "Programming Pearls", year: "1999", publisher: "Addison-Wesley" },
+    { authors: "Donald E. Knuth", title: "The Art of Computer Programming, Volume 3: Sorting and Searching", year: "1998", publisher: "Addison-Wesley" },
+    { authors: "Robert Sedgewick and Kevin Wayne", title: "Algorithms", year: "2011", publisher: "Addison-Wesley" },
+    { authors: "Ulrich Drepper", title: "What Every Programmer Should Know About Memory", year: "2007", url: "https://people.freebsd.org/~lstewart/articles/cpumemory.pdf" },
+  ]}
+/>
+
+[^1]: The bound is usually stated for non-negative functions. Negative values are not meaningful for running times, and the definition can be restricted to inputs above a threshold without loss of generality.
+
+[^2]: Introsort, introduced by David Musser in 1997, combines quicksort, heapsort and insertion sort. It uses quicksort until the recursion depth exceeds a logarithmic bound, then switches to heapsort to guarantee <span class="math-i">O(n log n)</span> worst-case time. Many standard library sort implementations are based on it.

@@ -1,0 +1,71 @@
+---
+import { SITE } from "../config";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="shell">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <div class="wordmark" aria-label="Under the Hood">
+          <span class="wordmark__title">
+            Under the Hood<span class="wordmark__mark" aria-hidden="true"></span>
+          </span>
+          <span class="wordmark__sub">{SITE.subtitle}</span>
+        </div>
+        <p class="footer__tagline">{SITE.tagline}</p>
+        <p class="footer__note mono-sm">
+          Independent, reader-supported. No trackers, no sponsored posts.
+        </p>
+      </div>
+
+      <nav class="footer__nav" aria-labelledby="footer-index">
+        <h2 class="footer__head" id="footer-index">Index</h2>
+        <ul class="footer__list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/essays">Essays</a></li>
+          <li><a href="/research">Research</a></li>
+          <li><a href="/topics">Topics</a></li>
+          <li><a href="/archive">Archive</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer__nav" aria-labelledby="footer-publication">
+        <h2 class="footer__head" id="footer-publication">Publication</h2>
+        <ul class="footer__list">
+          <li><a href="/about">About</a></li>
+          <li><a href="/search">Search</a></li>
+          <li>
+            <a href={SITE.rss}>
+              RSS feed <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={SITE.github} rel="me noopener" target="_blank">
+              GitHub <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li><a href={`mailto:${SITE.email}`}>Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="footer__colophon">
+        <h2 class="footer__head">Colophon</h2>
+        <p>
+          Set in Newsreader, Inter and IBM Plex Mono. Typeset and published in
+          the open, without trackers or third-party scripts.
+        </p>
+        <p class="mono">
+          Edition {SITE.edition} — {SITE.season} · {SITE.year}
+        </p>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {year} Under the Hood. All essays remain the work of their authors.</p>
+      <p>Understanding systems, not just using them.</p>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>

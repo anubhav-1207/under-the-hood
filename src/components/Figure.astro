@@ -1,0 +1,27 @@
+---
+interface Props {
+  number?: string | number;
+  caption?: string;
+  label?: string;
+}
+
+const { number, caption, label = "Figure" } = Astro.props;
+const figureNumber =
+  typeof number === "number" ? String(number).padStart(2, "0") : number;
+---
+
+<figure class="figure">
+  <div class="figure__frame">
+    <slot />
+  </div>
+  {
+    caption && (
+      <figcaption>
+        <span class="figure__no">
+          {label} {figureNumber ?? ""}
+        </span>
+        <span set:html={caption} />
+      </figcaption>
+    )
+  }
+</figure>

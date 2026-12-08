@@ -1,0 +1,23 @@
+---
+interface Props {
+  cite?: string;
+  href?: string;
+  source?: string;
+}
+
+const { cite, href, source } = Astro.props;
+---
+
+<figure class="pullquote">
+  <blockquote class="pullquote__text">
+    <slot />
+  </blockquote>
+  {
+    (cite || source) && (
+      <figcaption class="pullquote__cite">
+        {cite && href ? <a href={href}>{cite}</a> : cite}
+        {source && <span> — {source}</span>}
+      </figcaption>
+    )
+  }
+</figure>

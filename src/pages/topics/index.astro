@@ -1,0 +1,67 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { TOPICS } from "../../lib/topics";
+import { getArticles, topicCounts } from "../../lib/content";
+
+const articles = await getArticles();
+const counts = topicCounts(articles);
+---
+
+<BaseLayout
+  title="Topics"
+  description="The disciplines Under the Hood writes about: programming languages, computer architecture, algorithms, artificial intelligence, mathematics and systems engineering."
+>
+  <header class="page-head">
+    <div class="shell">
+      <div class="page-head__label">
+        <span class="label">The disciplines</span>
+        <span class="mono-sm dim">Six fields · one method</span>
+      </div>
+
+      <div class="grid">
+        <h1 class="page-head__title">Fields of enquiry.</h1>
+        <aside class="page-head__aside">
+          <p class="page-head__desc">
+            Each essay is filed under one or more disciplines. The boundaries
+            are deliberately porous: a language essay can be about memory, and
+            a memory essay can be about mathematics.
+          </p>
+          <p class="page-head__meta mono-sm">
+            Read across the index or follow a single thread.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="topic-index">
+    <div class="shell">
+      <h2 class="sr-only" id="topic-index">Topic index</h2>
+      <div class="topic-table">
+        {
+          TOPICS.map((topic) => (
+            <a class="topic-row" href={`/topics/${topic.slug}`}>
+              <span class="topic-row__num">{topic.index}</span>
+              <span class="topic-row__name">{topic.name}</span>
+              <span class="topic-row__desc">{topic.description}</span>
+              <span class="topic-row__count">
+                {String(counts[topic.slug] ?? 0).padStart(2, "0")} essays
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="desk-strip">
+    <div class="shell desk-strip__inner">
+      <p class="desk-strip__text">
+        A field is a question, not a folder. <strong>Follow the question.</strong>
+      </p>
+      <a class="text-link" href="/research">
+        The research desk <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</BaseLayout>

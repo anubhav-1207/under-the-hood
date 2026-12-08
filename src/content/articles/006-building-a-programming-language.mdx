@@ -1,0 +1,614 @@
+---
+title: "Building a Programming Language from Scratch"
+description: "A small language, built in six stages: source text, tokens, a syntax tree, an evaluator, bytecode and a virtual machine. The point is not the language. The point is what every language must do."
+number: 6
+publishedAt: 2026-11-18
+author: "Mira Halvorsen"
+authorRole: "Editor, programming languages"
+disciplines: ["programming-languages", "mathematics"]
+tags: ["Parsing", "AST", "Bytecode", "Virtual Machines"]
+featured: true
+---
+
+import Figure from "../../components/Figure.astro";
+import PullQuote from "../../components/PullQuote.astro";
+import Note from "../../components/Note.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import References from "../../components/References.astro";
+import PipelineDiagram from "../../components/diagrams/PipelineDiagram.astro";
+
+There is a moment, usually in the second week of a compilers course, when the machinery stops looking like magic. A language is not a mystical property of certain keywords. It is a contract with a fixed vocabulary and a set of rules for composing that vocabulary, plus an implementation that gives the compositions meaning. Everything else — the syntax highlighting, the package manager, the community, the conference — is built on top of that contract.
+
+This essay builds a language in six stages. The language is deliberately small: expressions, variables, functions, conditionals and closures. We will call it **Lumen**, because it is intended to illuminate rather than to ship. Each stage is a real, working program, and each stage exists because the previous one could not answer a question.
+
+The claim is not that you should write your own general-purpose language. The claim is that every language you use performs these same operations, and that knowing where the boundaries lie changes how you read error messages, performance reports and language design arguments.
+
+## The shape of the problem
+
+A programming language implementation has to answer three questions, in order. What are the valid sequences of characters? What do those sequences mean structurally? And what happens when the structure is evaluated?
+
+The first question belongs to the **lexer**, which turns a stream of characters into a stream of tokens. The second belongs to the **parser**, which turns tokens into a syntax tree. The third belongs to an **evaluator**, a **compiler**, or both. Every real language has more stages than this, but no real language has fewer.
+
+<Figure number={1} caption="The pipeline is a sequence of representations. Each stage discards information it does not need and adds information the next stage requires. The boundaries between front end, middle end and back end are conventions, not laws.">
+  <PipelineDiagram />
+</Figure>
+
+The useful mental model is not a waterfall but a series of translations between representations. Characters become tokens. Tokens become a tree. The tree becomes a linear program. The linear program becomes instructions. Each representation makes a different kind of question easy to ask.
+
+## Words: the lexer
+
+We begin with a string and a cursor. The lexer's job is to recognise the longest valid prefix at each position: an identifier, a number, a keyword, an operator, or a delimiter. Whitespace and comments are consumed and discarded, though their positions are remembered so that error messages can point somewhere useful.
+
+<CodeBlock
+  lang="ts"
+  label="TypeScript"
+  title="token.ts"
+  lines
+  code={`
+export type TokenKind =
+  | "number" | "string" | "identifier"
+  | "let" | "fun" | "if" | "else" | "true" | "false" | "nil"
+  | "(" | ")" | "{" | "}" | "," | ";" | "="
+  | "+" | "-" | "*" | "/" | "==" | "!=" | "<" | ">"
+  | "eof";
+
+export interface Token {
+  kind: TokenKind;
+  lexeme: string;
+  line: number;
+  column: number;
+}
+
+export function scan(source: string): Token[] {
+  const tokens: Token[] = [];
+  let i = 0;
+  let line = 1;
+  let column = 1;
+
+  const push = (kind: TokenKind, lexeme: string, atLine: number, atColumn: number) => {
+    tokens.push({ kind, lexeme, line: atLine, column: atColumn });
+  };
+
+  while (i < source.length) {
+    const startLine = line;
+    const startColumn = column;
+    const ch = source[i];
+
+    if (ch === "\\n") {
+      i += 1; line += 1; column = 1;
+    } else if (ch === " " || ch === "\\t" || ch === "\\r") {
+      i += 1; column += 1;
+    } else if (ch === "/" && source[i + 1] === "/") {
+      while (i < source.length && source[i] !== "\\n") { i += 1; column += 1; }
+    } else if (/[0-9]/.test(ch)) {
+      const start = i;
+      while (i < source.length && /[0-9]/.test(source[i])) { i += 1; column += 1; }
+      if (source[i] === ".") {
+        i += 1; column += 1;
+        while (i < source.length && /[0-9]/.test(source[i])) { i += 1; column += 1; }
+      }
+      push("number", source.slice(start, i), startLine, startColumn);
+    } else if (ch === '"') {
+      const start = i;
+      i += 1; column += 1;
+      while (i < source.length && source[i] !== '"') {
+        if (source[i] === "\\\\") { i += 1; column += 1; }
+        i += 1; column += 1;
+      }
+      if (i >= source.length) {
+        throw new SyntaxError(\`Unterminated string at \${startLine}:\${startColumn}\`);
+      }
+      i += 1; column += 1;
+      push("string", source.slice(start, i), startLine, startColumn);
+    } else if (/[A-Za-z_]/.test(ch)) {
+      const start = i;
+      while (i < source.length && /[A-Za-z0-9_]/.test(source[i])) { i += 1; column += 1; }
+      const text = source.slice(start, i);
+      const keyword = KEYWORDS[text];
+      push(keyword ?? "identifier", text, startLine, startColumn);
+    } else {
+      const two = source.slice(i, i + 2);
+      if (two === "==" || two === "!=") { push(two, two, startLine, startColumn); i += 2; column += 2; }
+      else if ("(){} ,;=+-*/<>!".includes(ch)) { push(ch as TokenKind, ch, startLine, startColumn); i += 1; column += 1; }
+      else throw new SyntaxError(\`Unexpected character \${JSON.stringify(ch)} at \${line}:\${column}\`);
+    }
+  }
+
+  push("eof", "", line, column);
+  return tokens;
+}
+
+const KEYWORDS: Record<string, TokenKind> = {
+  let: "let", fun: "fun", if: "if", else: "else",
+  true: "true", false: "false", nil: "nil",
+};
+`}
+/>
+
+Two details matter more than they appear. First, the token carries its source position, because the parser's errors will be phrased in terms of tokens and the reader needs to find them. Second, the lexer never decides what a token *means*. `sum` is an identifier whether or not a variable called `sum` exists. Meaning is not a lexical property.
+
+<Note label="Why not regular expressions?">
+  Regular expressions are excellent for recognising individual token shapes and poor at maintaining state across a whole file. Most production lexers are hand-written loops, exactly like the one above, because they are faster to debug and can handle context-sensitive cases such as template literals, indentation and string interpolation. The tokeniser in TypeScript, Rust and CPython is a hand-written loop.
+</Note>
+
+## Structure: the parser
+
+A parser answers a different question: given a sequence of tokens, which tree could have produced it? We specify the answer with a grammar. For Lumen's expression fragment:
+
+<CodeBlock
+  lang="text"
+  label="Grammar"
+  title="lumen.ebnf"
+  code={`
+program     → statement* EOF ;
+statement   → "let" IDENT "=" expression ";"
+            | "fun" IDENT "(" params ")" block
+            | "if" "(" expression ")" block ("else" block)?
+            | expression ";" ;
+block       → "{" statement* "}" ;
+expression  → assignment ;
+assignment  → IDENT "=" assignment | equality ;
+equality    → comparison (("==" | "!=") comparison)* ;
+comparison  → term (("<" | ">") term)* ;
+term        → factor (("+" | "-") factor)* ;
+factor      → unary (("*" | "/") unary)* ;
+unary       → ("-" | "!") unary | call ;
+call        → primary ("(" arguments? ")")* ;
+primary     → NUMBER | STRING | "true" | "false" | "nil"
+            | IDENT | "(" expression ")" ;
+`}
+/>
+
+The grammar is written to encode precedence: `2 + 3 * 4` must parse as `2 + (3 * 4)`, so multiplication sits closer to the leaves than addition.[^1] A recursive-descent parser mirrors this grammar directly. Each rule becomes a function; each function consumes tokens until its rule is satisfied and returns a node.
+
+<CodeBlock
+  lang="ts"
+  label="TypeScript"
+  title="parser.ts"
+  lines
+  code={`
+type Expr =
+  | { kind: "number"; value: number }
+  | { kind: "string"; value: string }
+  | { kind: "bool"; value: boolean }
+  | { kind: "nil" }
+  | { kind: "variable"; name: string }
+  | { kind: "unary"; op: string; operand: Expr }
+  | { kind: "binary"; op: string; left: Expr; right: Expr }
+  | { kind: "call"; callee: Expr; args: Expr[] }
+  | { kind: "assign"; name: string; value: Expr };
+
+class Parser {
+  private current = 0;
+  constructor(private readonly tokens: Token[]) {}
+
+  private peek(): Token { return this.tokens[this.current]; }
+  private advance(): Token { return this.tokens[this.current++]; }
+  private check(kind: TokenKind): boolean { return this.peek().kind === kind; }
+
+  private match(...kinds: TokenKind[]): boolean {
+    if (kinds.some((kind) => this.check(kind))) { this.advance(); return true; }
+    return false;
+  }
+
+  private consume(kind: TokenKind, message: string): Token {
+    if (this.check(kind)) return this.advance();
+    const token = this.peek();
+    throw new SyntaxError(\`\${message} at \${token.line}:\${token.column}, found "\${token.lexeme}"\`);
+  }
+
+  expression(): Expr { return this.assignment(); }
+
+  private assignment(): Expr {
+    const left = this.equality();
+    if (this.match("=")) {
+      if (left.kind !== "variable") {
+        throw new SyntaxError("Invalid assignment target");
+      }
+      return { kind: "assign", name: left.name, value: this.assignment() };
+    }
+    return left;
+  }
+
+  private equality(): Expr { return this.binary(() => this.comparison(), "==", "!="); }
+  private comparison(): Expr { return this.binary(() => this.term(), "<", ">"); }
+  private term(): Expr { return this.binary(() => this.factor(), "+", "-"); }
+  private factor(): Expr { return this.binary(() => this.unary(), "*", "/"); }
+
+  private binary(next: () => Expr, ...ops: string[]): Expr {
+    let expr = next();
+    while (this.match(...(ops as TokenKind[]))) {
+      const op = this.tokens[this.current - 1].lexeme;
+      expr = { kind: "binary", op, left: expr, right: next() };
+    }
+    return expr;
+  }
+
+  private unary(): Expr {
+    if (this.match("-", "!")) {
+      const op = this.tokens[this.current - 1].lexeme;
+      return { kind: "unary", op, operand: this.unary() };
+    }
+    return this.call();
+  }
+
+  private call(): Expr {
+    let expr = this.primary();
+    while (this.match("(")) {
+      const args: Expr[] = [];
+      if (!this.check(")")) {
+        do { args.push(this.expression()); } while (this.match(","));
+      }
+      this.consume(")", "Expected ')' after arguments");
+      expr = { kind: "call", callee: expr, args };
+    }
+    return expr;
+  }
+
+  private primary(): Expr {
+    if (this.match("number")) {
+      return { kind: "number", value: Number(this.tokens[this.current - 1].lexeme) };
+    }
+    if (this.match("string")) {
+      const raw = this.tokens[this.current - 1].lexeme;
+      return { kind: "string", value: raw.slice(1, -1) };
+    }
+    if (this.match("true")) return { kind: "bool", value: true };
+    if (this.match("false")) return { kind: "bool", value: false };
+    if (this.match("nil")) return { kind: "nil" };
+    if (this.match("identifier")) return { kind: "variable", name: this.tokens[this.current - 1].lexeme };
+    if (this.match("(")) {
+      const expr = this.expression();
+      this.consume(")", "Expected ')' after expression");
+      return expr;
+    }
+    const token = this.peek();
+    throw new SyntaxError(\`Expected an expression at \${token.line}:\${token.column}\`);
+  }
+}
+`}
+/>
+
+This parser is not the only option. Pratt parsers encode precedence as binding powers; parser generators derive a parser from a grammar file; parser combinators compose small parsers as values. They differ in how the grammar is expressed, not in what the output is: a tree in which the structure of the program is explicit.
+
+The tree is the important artefact. Error recovery, syntax highlighting, formatting, refactoring, type checking and interpretation all consume some version of it. An editor's "rename symbol" command is possible because a parser established that two occurrences of `total` refer to the same binding and a third refers to a property. Text search cannot know that.
+
+## Meaning: the tree-walking evaluator
+
+With a tree in hand, meaning can be supplied recursively. Numeric literals evaluate to numbers. Binary nodes evaluate both children and apply the operator. Variable nodes look up a name in an environment.
+
+<CodeBlock
+  lang="ts"
+  label="TypeScript"
+  title="eval.ts"
+  lines
+  code={`
+type Value = number | string | boolean | null | Closure;
+
+interface Environment {
+  values: Map<string, Value>;
+  parent: Environment | null;
+}
+
+interface Closure {
+  kind: "closure";
+  params: string[];
+  body: Stmt[];
+  env: Environment;
+}
+
+function makeEnv(parent: Environment | null = null): Environment {
+  return { values: new Map(), parent };
+}
+
+function define(env: Environment, name: string, value: Value): void {
+  env.values.set(name, value);
+}
+
+function lookup(env: Environment, name: string): Value {
+  for (let scope: Environment | null = env; scope; scope = scope.parent) {
+    if (scope.values.has(name)) return scope.values.get(name)!;
+  }
+  throw new ReferenceError(\`Undefined variable '\${name}'\`);
+}
+
+function evaluate(expr: Expr, env: Environment): Value {
+  switch (expr.kind) {
+    case "number": return expr.value;
+    case "string": return expr.value;
+    case "bool":   return expr.value;
+    case "nil":    return null;
+    case "variable":
+      return lookup(env, expr.name);
+    case "unary": {
+      const value = evaluate(expr.operand, env);
+      return expr.op === "-" ? -(value as number) : !value;
+    }
+    case "binary": {
+      const left = evaluate(expr.left, env);
+      const right = evaluate(expr.right, env);
+      switch (expr.op) {
+        case "+": return (left as number) + (right as number);
+        case "-": return (left as number) - (right as number);
+        case "*": return (left as number) * (right as number);
+        case "/": return (left as number) / (right as number);
+        case "<": return (left as number) < (right as number);
+        case ">": return (left as number) > (right as number);
+        case "==": return left === right;
+        case "!=": return left !== right;
+      }
+    }
+    case "assign":
+      set(env, expr.name, evaluate(expr.value, env));
+      return lookup(env, expr.name);
+    case "call": {
+      const callee = evaluate(expr.callee, env);
+      const args = expr.args.map((arg) => evaluate(arg, env));
+      if (typeof callee !== "object" || callee === null || callee.kind !== "closure") {
+        throw new TypeError("Attempted to call a non-function");
+      }
+      if (args.length !== callee.params.length) {
+        throw new TypeError(\`Expected \${callee.params.length} arguments, got \${args.length}\`);
+      }
+      const local = makeEnv(callee.env);
+      callee.params.forEach((param, index) => local.values.set(param, args[index]!));
+      return executeBlock(callee.body, local);
+    }
+  }
+}
+
+function set(env: Environment, name: string, value: Value): void {
+  for (let scope: Environment | null = env; scope; scope = scope.parent) {
+    if (scope.values.has(name)) { scope.values.set(name, value); return; }
+  }
+  throw new ReferenceError(\`Undefined variable '\${name}'\`);
+}
+`}
+/>
+
+The environment structure is where closures come from. A declaration binds a name in the current scope with `define`; an assignment searches outward with `set` and fails if the name was never bound. A function value carries the environment in which it was created. When the function is called, its parameters live in a fresh environment whose parent is that captured environment. The function can therefore still see the variables that were in scope at its definition, even after the defining call has returned.
+
+<CodeBlock
+  lang="text"
+  label="Lumen"
+  title="counter.lumen"
+  code={`
+fun makeCounter() {
+  let count = 0;
+  fun increment() {
+    count = count + 1;
+    return count;
+  }
+  return increment;
+}
+
+let next = makeCounter();
+print(next());  // 1
+print(next());  // 2
+`}
+/>
+
+This is a small program with a large consequence. The variable `count` outlives the call to `makeCounter` because the closure holds a reference to the environment that contains it. A language without closures can still express the same algorithm, but it must expose the environment explicitly. The closure is a design decision about lifetime, not a law of computation.[^2]
+
+<Note label="What the evaluator does not do">
+  The evaluator above has no static type checking, no garbage collector, no tail-call optimisation and no protection against deep recursion. It also treats every operator as if its operands had the right type. Those are not oversights to be waved away; they are the next four design decisions. A real implementation must choose a position on each, and each position has a cost.
+</Note>
+
+## Lowering: from tree to bytecode
+
+A tree-walking evaluator is pleasant to write and slow to run. Every node visit is a pointer chase and a dynamic dispatch, and the tree must be kept around while the program executes. The next step is to linearise the tree into instructions for an abstract machine.
+
+The target here is a **stack machine**. Values are pushed onto an operand stack; instructions consume operands and push results. The expression `2 + 3 * 4` becomes:
+
+<CodeBlock
+  lang="text"
+  label="Bytecode"
+  title="disassembly.txt"
+  lines
+  code={`
+0000  CONST 2
+0002  CONST 3
+0004  CONST 4
+0006  MUL
+0007  ADD
+0008  RETURN
+`}
+/>
+
+Bytecode is a compromise. It is more compact than a tree, more portable than machine code, and much easier to generate than either. It also creates a natural place to put a dispatch loop, which is where the performance work begins.
+
+<CodeBlock
+  lang="ts"
+  label="TypeScript"
+  title="compiler.ts"
+  lines
+  code={`
+type Op =
+  | { kind: "const"; value: Value }
+  | { kind: "get"; name: string }
+  | { kind: "set"; name: string }
+  | { kind: "add" } | { kind: "sub" } | { kind: "mul" } | { kind: "div" }
+  | { kind: "eq" } | { kind: "lt" } | { kind: "gt" }
+  | { kind: "jump"; target: number }
+  | { kind: "jumpIfFalse"; target: number }
+  | { kind: "not" }
+  | { kind: "call"; argc: number }
+  | { kind: "return" }
+  | { kind: "print" };
+
+function compileExpr(expr: Expr, out: Op[]): void {
+  switch (expr.kind) {
+    case "number":
+    case "string":
+    case "bool":
+      out.push({ kind: "const", value: expr.value });
+      return;
+    case "nil":
+      out.push({ kind: "const", value: null });
+      return;
+    case "variable":
+      out.push({ kind: "get", name: expr.name });
+      return;
+    case "assign":
+      compileExpr(expr.value, out);
+      out.push({ kind: "set", name: expr.name });
+      return;
+    case "unary": {
+      if (expr.op === "-") {
+        out.push({ kind: "const", value: 0 });
+        compileExpr(expr.operand, out);
+        out.push({ kind: "sub" });
+      } else {
+        compileExpr(expr.operand, out);
+        out.push({ kind: "not" });
+      }
+      return;
+    }
+    case "binary": {
+      compileExpr(expr.left, out);
+      compileExpr(expr.right, out);
+      const op = {
+        "+": "add", "-": "sub", "*": "mul", "/": "div",
+        "==": "eq", "<": "lt", ">": "gt",
+      }[expr.op] as "add" | "sub" | "mul" | "div" | "eq" | "lt" | "gt";
+      out.push({ kind: op });
+      return;
+    }
+    case "call":
+      compileExpr(expr.callee, out);
+      expr.args.forEach((arg) => compileExpr(arg, out));
+      out.push({ kind: "call", argc: expr.args.length });
+      return;
+  }
+}
+`}
+/>
+
+The compiler's output is a flat array, but control flow is not flat. An `if` becomes a conditional jump over the `else` branch; a loop becomes a backward jump. The compiler patch list is the standard mechanism: emit a jump with a placeholder target, compile the branch, then go back and fill in the target once its position is known.
+
+```ts title="jumps.ts" lines
+function compileIf(expr: IfExpr, out: Op[]): void {
+  compileExpr(expr.condition, out);
+  const jumpToElse = out.length;
+  out.push({ kind: "jumpIfFalse", target: -1 });
+
+  expr.then.forEach((statement) => compileStmt(statement, out));
+  const jumpToEnd = out.length;
+  out.push({ kind: "jump", target: -1 });
+
+  out[jumpToElse].target = out.length;
+  expr.otherwise.forEach((statement) => compileStmt(statement, out));
+  out[jumpToEnd].target = out.length;
+}
+```
+
+Notice what has been lost. The tree encoded nesting explicitly. The bytecode encodes it as positions and jumps. If the compiler gets a target wrong, the program does not fail to parse; it executes the wrong instructions. This is why compilers need tests at every level, not only at the source-language level.
+
+## Execution: the virtual machine
+
+The virtual machine is a loop over instructions with a value stack and an environment. The core is small enough to read in one sitting.
+
+<CodeBlock
+  lang="ts"
+  label="TypeScript"
+  title="vm.ts"
+  lines
+  code={`
+class VM {
+  private readonly stack: Value[] = [];
+  private readonly env = makeEnv();
+  private pc = 0;
+
+  constructor(private readonly code: Op[]) {}
+
+  run(): Value {
+    while (this.pc < this.code.length) {
+      const instruction = this.code[this.pc++];
+      switch (instruction.kind) {
+        case "const":
+          this.stack.push(instruction.value);
+          break;
+        case "get":
+          this.stack.push(lookup(this.env, instruction.name));
+          break;
+        case "set": {
+          const value = this.stack[this.stack.length - 1];
+          set(this.env, instruction.name, value);
+          break;
+        }
+        case "add": case "sub": case "mul": case "div": {
+          const right = this.stack.pop() as number;
+          const left = this.stack.pop() as number;
+          this.stack.push(
+            instruction.kind === "add" ? left + right :
+            instruction.kind === "sub" ? left - right :
+            instruction.kind === "mul" ? left * right : left / right,
+          );
+          break;
+        }
+        case "eq": case "lt": case "gt": {
+          const right = this.stack.pop() as number;
+          const left = this.stack.pop() as number;
+          this.stack.push(
+            instruction.kind === "eq" ? left === right :
+            instruction.kind === "lt" ? left < right : left > right,
+          );
+          break;
+        }
+        case "not":
+          this.stack.push(!this.stack.pop());
+          break;
+        case "print":
+          console.log(this.stack.pop());
+          break;
+        case "call":
+          throw new Error("The call protocol is omitted from this excerpt");
+        case "jumpIfFalse": {
+          const condition = this.stack.pop();
+          if (!condition) this.pc = instruction.target;
+          break;
+        }
+        case "jump":
+          this.pc = instruction.target;
+          break;
+        case "return":
+          return this.stack.pop() ?? null;
+      }
+    }
+    return this.stack.pop() ?? null;
+  }
+}
+`}
+/>
+
+Real virtual machines do not use a TypeScript `switch` over tagged objects. They use a dense byte array, a computed goto or a jump table, and they specialise the hot instructions. CPython's evaluation loop, the JVM's template interpreter and Lua's VM are all variations on this theme. The important structure is the same: an instruction pointer, an operand stack, and a dispatch decision made millions of times per second.
+
+<Figure number={2} caption="The same program, represented three ways. The tree is easiest to inspect, the bytecode is easiest to execute, and machine code is the only form the processor can run. The arrow between representations is where most compiler engineering happens.">
+  <PipelineDiagram label="Source, tokens, syntax tree, bytecode and machine code as successive representations of one program" />
+</Figure>
+
+## What we did not build
+
+Lumen is missing almost everything that makes a language usable. It has no static types, so `1 + "two"` is a runtime surprise. It has no garbage collector, so closures leak environments. It has no module system, so every name lives in one global namespace. It has no optimiser, so the bytecode is a direct transcription of the tree.
+
+These omissions are instructive because they show where the real engineering effort goes. A type checker is a second interpreter over the tree, one that computes types instead of values. A garbage collector is a policy about object lifetime, and it interacts with the VM's stack layout. An optimiser is a set of rewrites that must preserve observable behaviour, which is a much stronger requirement than "produces the same answer on my test cases."
+
+<Note label="The specification is the contract">
+  A language specification fixes which programs are valid and what they mean. It does not fix how an implementation executes them. Two implementations can differ by a factor of fifty in speed and both be correct. This separation is why the same JavaScript can run in a browser, in a server runtime and in an embedded interpreter, and why a language can outlive any particular engine.
+</Note>
+
+The most surprising thing about building a language is how quickly the mystery evaporates. A parser is a recursive function. An evaluator is a recursive function. A virtual machine is a loop. The difficulty is not in any one stage; it is in the interactions. Error messages must survive every stage. Debuggers must map machine state back to source positions. Optimisations must not change meaning. Those interactions are where languages become hard, and where the next fifty years of work will be spent.
+
+<References
+  items={[
+    { authors: "Robert Nystrom", title: "Crafting Interpreters", year: "2021", publisher: "Genever Benning", url: "https://craftinginterpreters.com" },
+    { authors: "Alfred V. Aho, Monica S. Lam, Ravi Sethi and Jeffrey D. Ullman", title: "Compilers: Principles, Techniques, and Tools", year: "2006", publisher: "Pearson" },
+    { authors: "Keith D. Cooper and Linda Torczon", title: "Engineering a Compiler", year: "2011", publisher: "Morgan Kaufmann" },
+    { authors: "Harold Abelson and Gerald Jay Sussman", title: "Structure and Interpretation of Computer Programs", year: "1996", publisher: "MIT Press" },
+    { authors: "Benjamin C. Pierce", title: "Types and Programming Languages", year: "2002", publisher: "MIT Press" },
+  ]}
+/>
+
+[^1]: The grammar notation is a variant of EBNF: `*` means zero or more, `?` means optional, and parentheses group alternatives. It is a specification language, not an implementation language.
+
+[^2]: A closure over a mutable variable captures the variable's location, not its value. This is why two closures created in the same call can observe each other's updates, and why the distinction between value capture and reference capture is a language design choice rather than an implementation detail.

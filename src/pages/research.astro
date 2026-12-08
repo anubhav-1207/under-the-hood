@@ -1,0 +1,222 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { TOPICS } from "../lib/topics";
+
+const reading = [
+  {
+    title: "Structure and Interpretation of Computer Programs",
+    author: "Harold Abelson and Gerald Jay Sussman",
+    field: "Languages",
+    year: "1996",
+  },
+  {
+    title: "Crafting Interpreters",
+    author: "Robert Nystrom",
+    field: "Languages",
+    year: "2021",
+  },
+  {
+    title: "Computer Systems: A Programmer's Perspective",
+    author: "Randal E. Bryant and David R. O'Hallaron",
+    field: "Systems",
+    year: "2015",
+  },
+  {
+    title: "Introduction to Algorithms",
+    author: "Cormen, Leiserson, Rivest and Stein",
+    field: "Algorithms",
+    year: "2022",
+  },
+  {
+    title: "The Art of Computer Programming, Volume 1",
+    author: "Donald E. Knuth",
+    field: "Mathematics",
+    year: "1997",
+  },
+  {
+    title: "Deep Learning",
+    author: "Ian Goodfellow, Yoshua Bengio and Aaron Courville",
+    field: "AI",
+    year: "2016",
+  },
+  {
+    title: "The Linux Programming Interface",
+    author: "Michael Kerrisk",
+    field: "Systems",
+    year: "2010",
+  },
+  {
+    title: "What Every Programmer Should Know About Memory",
+    author: "Ulrich Drepper",
+    field: "Architecture",
+    year: "2007",
+  },
+];
+
+const questions = [
+  {
+    question: "What does a type system actually let us prove?",
+    note: "Soundness, progress and preservation are mathematical claims about a language. The claims a working programmer cares about — that a refactor is safe, that a protocol cannot be violated — are usually weaker and harder to state.",
+  },
+  {
+    question: "Where does the memory hierarchy stop paying for itself?",
+    note: "Caches, prefetchers and huge pages all trade silicon and complexity for latency. The trade-off is workload-dependent, and the measurements that justify it are rarely published alongside the design.",
+  },
+  {
+    question: "When does an asymptotic bound mislead?",
+    note: "Always, at some input size. The useful question is where the crossover lies for a given machine and workload, and whether the constants are stable enough to plan around.",
+  },
+  {
+    question: "What is a model actually optimising?",
+    note: "A trained network minimises a surrogate loss on a sample. The relationship between that objective, the behaviour we want, and the behaviour we get is the central open problem of machine learning.",
+  },
+  {
+    question: "How do we make concurrency comprehensible?",
+    note: "Locks, channels, actors and transactions each hide a different part of the problem. None of them makes the underlying interleaving disappear; they make it easier to reason about locally.",
+  },
+  {
+    question: "Where should complexity live?",
+    note: "In the runtime, the operator, the compiler or the reader. Every abstraction moves complexity somewhere; the design question is who pays for it and when.",
+  },
+];
+
+const fields = TOPICS.map((topic) => topic.name).join(" · ");
+---
+
+<BaseLayout
+  title="Research"
+  description="The Under the Hood research desk: foundational reading, open questions and the sources behind the essays. A reading list, not a claims registry."
+>
+  <header class="page-head">
+    <div class="shell">
+      <div class="page-head__label">
+        <span class="label">Research desk</span>
+        <span class="mono-sm dim">Reading · questions · sources</span>
+      </div>
+
+      <div class="grid">
+        <h1 class="page-head__title">The questions we keep returning to.</h1>
+        <aside class="page-head__aside">
+          <p class="page-head__desc">
+            Under the Hood is a publication, not a laboratory. This desk
+            collects the foundational texts we return to and the questions
+            that organise the commissioning calendar.
+          </p>
+          <p class="page-head__meta mono-sm">{fields}</p>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="desk-statement">
+    <div class="shell">
+      <h2 class="sr-only" id="desk-statement">About the desk</h2>
+      <p class="about-statement">
+        We do not publish findings. We publish explanations — and explanations
+        are only as good as the sources beneath them.
+      </p>
+      <div class="about-grid" style="margin-top: clamp(2rem, 4vw, 3.5rem);">
+        <div class="about-body">
+          <p>
+            Every essay is written from primary sources: specifications,
+            papers, textbooks and working implementations. Where an essay makes
+            a factual claim about a system, the reference list points to the
+            document or code that supports it. Where the claim is an
+            interpretation, the text says so.
+          </p>
+          <p>
+            The reading list below is not a curriculum and not a bibliography
+            of the issue. It is the shelf we actually use: books that reward
+            re-reading, and one technical report that remains the best short
+            account of why memory is not flat.
+          </p>
+        </div>
+        <aside class="about-side">
+          <div class="about-rule">
+            <h3>Editorial position</h3>
+            <p>
+              No fabricated citations. No invented studies. No claim that a
+              benchmark result is universal when it is one machine on one day.
+              If a number is illustrative, it is labelled as such.
+            </p>
+          </div>
+          <div class="about-rule">
+            <h3>Corrections</h3>
+            <p>
+              Corrections are published in the essay's revision note and
+              announced in the RSS feed. The archive keeps the original date
+              and adds the revision date.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="reading-list">
+    <div class="shell">
+      <div class="section-head">
+        <h2 class="section-head__title" id="reading-list">
+          <span class="section-head__index">01</span> The reading desk
+        </h2>
+        <span class="section-head__note">Eight texts · one shelf</span>
+      </div>
+
+      <ol class="reading-list">
+        {
+          reading.map((item, index) => (
+            <li>
+              <span class="reading-list__num">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span>
+                <span class="reading-list__title">{item.title}</span>
+                <span class="reading-list__author">{item.author}</span>
+              </span>
+              <span class="reading-list__meta">
+                {item.field} · {item.year}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="open-questions">
+    <div class="shell">
+      <div class="section-head">
+        <h2 class="section-head__title" id="open-questions">
+          <span class="section-head__index">02</span> Open questions
+        </h2>
+        <span class="section-head__note">Working list · not exhaustive</span>
+      </div>
+
+      <ol class="open-questions">
+        {
+          questions.map((item, index) => (
+            <li>
+              <span class="num">{String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{item.question}</h3>
+                <p>{item.note}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <div class="desk-strip">
+    <div class="shell desk-strip__inner">
+      <p class="desk-strip__text">
+        A question is not a finding. <strong>It is an invitation to look
+        closer.</strong>
+      </p>
+      <a class="text-link" href="/essays">
+        Read the essays <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</BaseLayout>

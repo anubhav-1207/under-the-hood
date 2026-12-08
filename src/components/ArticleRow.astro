@@ -1,0 +1,45 @@
+---
+import type { Article } from "../lib/content";
+import {
+  articleHref,
+  articleNumber,
+  formatDateShort,
+  isoDate,
+  primaryTopic,
+  readingLabel,
+} from "../lib/content";
+
+interface Props {
+  article: Article;
+  compact?: boolean;
+  showDescription?: boolean;
+}
+
+const { article, compact = false, showDescription = true } = Astro.props;
+const topic = primaryTopic(article);
+const href = articleHref(article);
+---
+
+<li class:list={["article-row", compact && "article-row--compact"]}>
+  <span class="article-row__num" aria-hidden="true">
+    {articleNumber(article)}
+  </span>
+  <div class="article-row__body">
+    <p class="article-row__cat">{topic.name}</p>
+    <h3 class="article-row__title">
+      <a href={href}>{article.data.title}</a>
+    </h3>
+    {
+      showDescription && !compact && (
+        <p class="article-row__desc">{article.data.description}</p>
+      )
+    }
+  </div>
+  <div class="article-row__meta">
+    <time datetime={isoDate(article.data.publishedAt)}>
+      {formatDateShort(article.data.publishedAt)}
+    </time>
+    <span>{readingLabel(article.body)}</span>
+  </div>
+  <span class="article-row__arrow" aria-hidden="true">→</span>
+</li>

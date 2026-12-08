@@ -1,0 +1,42 @@
+---
+interface Reference {
+  authors: string;
+  title: string;
+  year: string;
+  publisher?: string;
+  note?: string;
+  url?: string;
+}
+
+interface Props {
+  items: Reference[];
+  title?: string;
+}
+
+const { items, title = "References" } = Astro.props;
+---
+
+<section class="references-block">
+  <h2 data-no-number id="references">{title}</h2>
+  <ol class="references">
+    {
+      items.map((item) => (
+        <li>
+          <span>
+            {item.authors}, <cite>{item.title}</cite>
+            {item.publisher && <> ({item.publisher})</>}, {item.year}.
+            {item.note && <> {item.note}</>}
+            {item.url && (
+              <>
+                {" "}
+                <a href={item.url} rel="noopener" target="_blank">
+                  Publisher ↗
+                </a>
+              </>
+            )}
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</section>

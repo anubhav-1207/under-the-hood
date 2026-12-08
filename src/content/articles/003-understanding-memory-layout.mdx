@@ -1,0 +1,250 @@
+---
+title: "Understanding Memory Layout in Modern Computers"
+description: "The same array can be fast or slow depending on where it lives, how it is aligned and which cache line it touches. Memory is not a flat address space with uniform cost."
+number: 3
+publishedAt: 2026-09-15
+author: "Sofia Lindqvist"
+authorRole: "Contributing editor, architecture"
+disciplines: ["computer-architecture", "systems-engineering"]
+tags: ["Memory", "Caches", "Alignment", "Virtual Memory"]
+featured: false
+---
+
+import Figure from "../../components/Figure.astro";
+import PullQuote from "../../components/PullQuote.astro";
+import Note from "../../components/Note.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import References from "../../components/References.astro";
+import MemoryDiagram from "../../components/diagrams/MemoryDiagram.astro";
+
+A C program sees memory as a flat array of bytes. This is a useful lie. The processor does not fetch individual bytes from a uniform store; it fetches cache lines, translates virtual addresses through page tables, and may have to ask another processor to invalidate a copy before a write can proceed. The cost of a memory access can vary by two orders of magnitude depending on where the data is and what else is touching it.
+
+The layout of data in memory is therefore part of the program's performance, and sometimes part of its correctness. This essay covers the parts of the layout that most often surprise programmers: structure padding, cache lines, false sharing, virtual memory and non-uniform access. The examples are in C, but the principles apply to any language that exposes contiguous memory or claims to be fast.
+
+## The address space is a set of regions
+
+A running process sees a virtual address space divided into regions with different permissions. The executable's instructions live in a read-execute mapping. Constants live in a read-only mapping. Initialised globals live in a read-write mapping. Zero-initialised globals live in a mapping that the kernel can satisfy with zero pages until they are written. The heap and stack are separate regions that grow in opposite directions.
+
+<Figure number={1} caption="Two views of memory. On the left, a struct's fields and the padding inserted by the alignment rules. On the right, two threads writing adjacent fields that happen to share one cache line, forcing the coherence protocol to serialise work that never touched shared data.">
+  <MemoryDiagram />
+</Figure>
+
+The addresses are virtual, which means they are translated by the memory management unit before reaching physical memory. Translation is cached in the **translation lookaside buffer**, a small associative cache of recent page-table entries. A TLB miss costs several memory accesses; a page fault costs a trap to the kernel. This is why random access over a large region can be much slower than sequential access even when the same number of bytes is touched: sequential access reuses TLB entries and cache lines, random access does not.
+
+## Alignment and padding
+
+The compiler lays out a structure according to the alignment requirements of its fields. A 4-byte integer should start at an address divisible by 4. An 8-byte double should start at an address divisible by 8. To satisfy those requirements, the compiler inserts padding between fields and at the end of the structure.[^1]
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="layout.c"
+  lines
+  code={`
+#include <stdio.h>
+#include <stddef.h>
+
+struct Sample {
+    char   tag;    /* offset 0,  size 1 */
+    int    value;  /* offset 4,  size 4 */
+    char   flag;   /* offset 8,  size 1 */
+    double total;  /* offset 16, size 8 */
+};
+
+struct Packed {
+    double total;
+    int    value;
+    char   tag;
+    char   flag;
+};
+
+int main(void) {
+    printf("sizeof(Sample) = %zu\\n", sizeof(struct Sample));
+    printf("tag   %zu\\n", offsetof(struct Sample, tag));
+    printf("value %zu\\n", offsetof(struct Sample, value));
+    printf("flag  %zu\\n", offsetof(struct Sample, flag));
+    printf("total %zu\\n", offsetof(struct Sample, total));
+    printf("sizeof(Packed) = %zu\\n", sizeof(struct Packed));
+    return 0;
+}
+`}
+/>
+
+On a typical x86-64 system the output is:
+
+<CodeBlock
+  lang="text"
+  label="Output"
+  title="layout"
+  lines
+  code={`
+sizeof(Sample) = 24
+tag   0
+value 4
+flag  8
+total 16
+sizeof(Packed) = 16
+`}
+/>
+
+The fields of `Sample` occupy 14 bytes, but the structure occupies 24. Three bytes of padding sit between `tag` and `value`; seven bytes sit between `flag` and `total`; and the structure is padded to a multiple of its largest alignment. Reordering the fields from largest to smallest reduces the size to 16 bytes. The same data, 33 per cent smaller, with no change in meaning.
+
+Padding is not waste in the abstract. It is the price of efficient access. An unaligned 8-byte load may require two memory accesses on some architectures, and some architectures fault on unaligned access. The compiler is trading space for the guarantee that every field can be loaded with one instruction at its natural alignment.
+
+<Note label="When packing is worth it">
+  `__attribute__((packed))` removes padding but can force unaligned accesses. It is appropriate for wire formats and on-disk structures, where the layout is fixed by an external specification. It is usually a mistake for in-memory data structures. If memory is the constraint, reorder fields first; if that is not enough, consider a structure-of-arrays layout rather than an array of structures.
+</Note>
+
+## Cache lines are the unit of transfer
+
+Processors do not read one byte from DRAM. They read a **cache line**, typically 64 bytes on x86-64 and 128 bytes on some ARM designs. The line is the unit of coherence between cores: when one core writes to a line, other cores must invalidate or update their copies. This is why the layout of data across threads matters as much as the layout within a structure.
+
+Consider two counters, each incremented by a different thread:
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="counters.c"
+  lines
+  code={`
+#include <pthread.h>
+#include <stdio.h>
+
+struct counters {
+    long first;
+    long second;
+};
+
+struct counters shared;
+
+void *increment_first(void *arg) {
+    for (long i = 0; i < 100000000; i++) shared.first++;
+    return NULL;
+}
+
+void *increment_second(void *arg) {
+    for (long i = 0; i < 100000000; i++) shared.second++;
+    return NULL;
+}
+
+int main(void) {
+    pthread_t a, b;
+    pthread_create(&a, NULL, increment_first, NULL);
+    pthread_create(&b, NULL, increment_second, NULL);
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    printf("%ld %ld\\n", shared.first, shared.second);
+    return 0;
+}
+`}
+/>
+
+The two fields are independent. The program has no data race, because no thread reads or writes the other's field.[^2] Yet the program can be dramatically slower than two separate loops. On x86-64, `first` and `second` are adjacent 8-byte values in the same 64-byte line. Every increment by one core invalidates the other core's copy, and the next increment must fetch the line again. The cache coherence protocol serialises the two loops even though the program's data is disjoint.
+
+This is **false sharing**. The fix is to separate the fields onto different cache lines, or to make them thread-local and combine the results at the end.
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="padded.c"
+  code={`
+struct padded_counters {
+    _Alignas(64) long first;
+    _Alignas(64) long second;
+};
+`}
+/>
+
+The alignment attribute forces each field to start on a 64-byte boundary, so each occupies its own line. The structure is larger, but the two threads no longer contend. This is a common pattern in high-performance counters, rings and per-thread arenas. It is also why some standard library types are padded to cache-line size even when their payload is small.
+
+<Note label="Measure, do not assume">
+  Cache-line size is not universal. x86-64 typically uses 64 bytes; Apple's M-series performance cores use 128-byte lines; some embedded cores use 32. The portable approach is to query the platform or to use a cache-line alignment constant from the operating system or a library. Hard-coding 64 is a reasonable default for x86-64 and a bug elsewhere.
+</Note>
+
+## Locality is the real optimisation
+
+The cost of a cache miss is not the only cost. The order in which data is traversed determines how many lines are fetched and how often they are reused. A row-major traversal of a two-dimensional array touches contiguous memory; a column-major traversal of the same array touches one element per line and wastes the rest.
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="traversal.c"
+  lines
+  code={`
+#define N 4096
+
+static double matrix[N][N];
+
+double sum_rows(void) {
+    double total = 0.0;
+    for (int i = 0; i < N; i++)
+        for (int j = 0; j < N; j++)
+            total += matrix[i][j];
+    return total;
+}
+
+double sum_columns(void) {
+    double total = 0.0;
+    for (int j = 0; j < N; j++)
+        for (int i = 0; i < N; i++)
+            total += matrix[i][j];
+    return total;
+}
+`}
+/>
+
+Both functions perform the same number of additions. On a typical machine, `sum_rows` is several times faster because each cache line it fetches contains eight consecutive elements that will be used immediately. `sum_columns` fetches a line, uses one element, and by the time it returns to the next row the line may have been evicted. The matrix is 128 MiB, far larger than any cache, so the difference is not a micro-optimisation; it is the difference between streaming through memory and thrashing it.
+
+The same principle explains why linked lists are often slower than arrays even when both have the same asymptotic complexity. Following a pointer is a dependent load: the address of the next node is not known until the current node has been read. The processor cannot prefetch the next node because it does not know where it is. An array traversal has a predictable address sequence, so the hardware prefetcher can stay ahead. Big-O analysis counts operations; the machine counts memory transactions.
+
+## Virtual memory changes the cost model
+
+Virtual memory gives each process the illusion of a private, contiguous address space. The illusion is maintained by page tables, which map virtual pages to physical frames. The page size is typically 4 KiB on x86-64, with optional huge pages of 2 MiB or 1 GiB. A TLB entry covers one page, so a workload that touches many pages randomly will suffer TLB misses even if its working set fits in cache.
+
+<CodeBlock
+  lang="console"
+  label="Terminal"
+  title="perf stat -e cache-misses,cache-references,page-faults ./program"
+  code={`
+       1,204,331      cache-references
+         182,774      cache-misses              #   15.18% of all cache refs
+           1,024      page-faults
+       0.004321 seconds time elapsed
+`}
+/>
+
+A TLB miss is not a page fault. The page is present; only the translation is missing. The hardware page-table walker reads the relevant entries from memory, which may itself miss in cache. Huge pages reduce the number of translations required for a large region, which is why databases and virtual machines often request them explicitly. Transparent huge pages automate the decision, but the benefit depends on the allocation pattern and the kernel's policy.
+
+Page faults occur when a page is not present: on first access to a demand-paged mapping, on a copy-on-write write after `fork`, or when the kernel has reclaimed a page under memory pressure. The fault is a trap, and the kernel must decide whether to allocate a page, read it from disk, or terminate the process. A program that allocates a large array and touches every page will incur one fault per page; a program that allocates and touches only the first element may incur one fault for the entire mapping.
+
+## Non-uniform memory access
+
+On a multi-socket server, not all memory is equally far from a given processor. Each socket has its own memory controller and local DRAM. A core can access another socket's memory, but the access crosses an interconnect and costs more. The machine is **non-uniform memory access**, or NUMA.
+
+The operating system tries to allocate memory on the node where the faulting thread is running, a policy called first-touch. A thread that allocates a large array and then migrates to another socket will find its data remote. A multi-threaded program that initialises an array on one thread and processes it on many will concentrate the data on one node and create a bottleneck.
+
+The usual remedies are to parallelise initialisation, to pin threads to sockets, and to use NUMA-aware allocation. The details are platform-specific, but the principle is general: the cost of a memory access depends on which processor performs it and where the data lives. A flat address space does not imply a flat cost.
+
+<Note label="The memory wall">
+  Processor clock speeds stopped scaling around the mid-2000s; memory latency did not. A cache miss on a modern server can cost hundreds of cycles, during which a core can execute hundreds of instructions. This is why modern processors invest so heavily in caches, prefetchers, out-of-order execution and speculative execution. It is also why data layout can matter more than instruction count.
+</Note>
+
+## Guidelines, not rules
+
+The practical advice follows from the mechanisms. Keep hot data contiguous. Traverse memory in the order it is laid out. Separate independently written values that are accessed by different threads. Avoid pointer-chasing structures in inner loops when an array will do. Measure with hardware counters rather than guessing. And remember that every one of these guidelines is conditional on the workload; a linked list is the right structure when insertion order matters more than traversal speed.
+
+The deepest point is that memory is not a detail of the machine that software can ignore. It is part of the machine's interface. A program's performance is a property of its access pattern as much as its instruction count. The gap between the abstract RAM model and the real memory hierarchy is where most performance engineering lives.
+
+<References
+  items={[
+    { authors: "Randal E. Bryant and David R. O'Hallaron", title: "Computer Systems: A Programmer's Perspective", year: "2015", publisher: "Pearson" },
+    { authors: "Ulrich Drepper", title: "What Every Programmer Should Know About Memory", year: "2007", url: "https://people.freebsd.org/~lstewart/articles/cpumemory.pdf" },
+    { authors: "John L. Hennessy and David A. Patterson", title: "Computer Architecture: A Quantitative Approach", year: "2017", publisher: "Morgan Kaufmann" },
+    { authors: "Intel Corporation", title: "Intel 64 and IA-32 Architectures Optimization Reference Manual", year: "2024" },
+    { authors: "Maurice Herlihy and Nir Shavit", title: "The Art of Multiprocessor Programming", year: "2020", publisher: "Morgan Kaufmann" },
+  ]}
+/>
+
+[^1]: The C standard permits a structure to have padding, but does not specify its amount. The layout is determined by the ABI, not the language. Code that assumes a particular layout is relying on the platform's ABI, and should say so.
+
+[^2]: A data race is defined by the language memory model, not by whether the values happen to be adjacent. Two threads writing different fields of the same structure are not racing, but they may still contend at the hardware level. False sharing is a performance problem, not a correctness problem, unless the language's memory model treats the fields as a single object.

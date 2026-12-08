@@ -1,0 +1,41 @@
+---
+import { Code } from "astro:components";
+
+interface Props {
+  code: string;
+  lang?: string;
+  title?: string;
+  label?: string;
+  lines?: boolean;
+}
+
+const {
+  code,
+  lang = "text",
+  title,
+  label,
+  lines = false,
+} = Astro.props;
+
+const source = code.replace(/^\n+/, "").replace(/\n+$/, "");
+const language = label ?? lang.toUpperCase();
+---
+
+<div
+  class:list={["codeblock", lines && "codeblock--lines"]}
+  data-codeblock
+>
+  <div class="codeblock__head">
+    <span class="codeblock__lang">{language}</span>
+    {title && <span class="codeblock__title">{title}</span>}
+    <button class="codeblock__copy" type="button" data-copy="code">
+      Copy
+    </button>
+  </div>
+  <Code
+    code={source}
+    lang={lang as never}
+    themes={{ light: "github-light", dark: "github-dark" }}
+    defaultColor={false}
+  />
+</div>

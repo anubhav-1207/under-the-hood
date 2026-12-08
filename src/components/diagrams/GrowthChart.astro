@@ -1,0 +1,101 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label = "A log-scale chart of n, n log n, n squared and 2 to the n" } = Astro.props;
+---
+
+<svg
+  class="diagram"
+  viewBox="0 0 900 400"
+  role="img"
+  aria-label={label}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title>{label}</title>
+
+  <text x="24" y="30" class="d-muted" font-size="7" letter-spacing="0.14em">GROWTH, NOT SPEED</text>
+  <text x="876" y="30" class="d-muted" font-size="6" text-anchor="end" letter-spacing="0.1em">VERTICAL AXIS · LOG₂</text>
+
+  <!-- Grid -->
+  <g class="d-dash" stroke-width="0.6">
+    <line x1="100" y1="60" x2="740" y2="60" />
+    <line x1="100" y1="114" x2="740" y2="114" />
+    <line x1="100" y1="168" x2="740" y2="168" />
+    <line x1="100" y1="222" x2="740" y2="222" />
+    <line x1="100" y1="276" x2="740" y2="276" />
+  </g>
+
+  <!-- Axes -->
+  <g class="d-line-ink" stroke-width="1">
+    <line x1="100" y1="50" x2="100" y2="330" />
+    <line x1="100" y1="330" x2="752" y2="330" />
+  </g>
+
+  <!-- Y ticks -->
+  <g class="d-muted" font-size="6" text-anchor="end" letter-spacing="0.04em">
+    <text x="88" y="62">1,024</text>
+    <text x="88" y="116">256</text>
+    <text x="88" y="170">64</text>
+    <text x="88" y="224">16</text>
+    <text x="88" y="278">4</text>
+    <text x="88" y="332">1</text>
+  </g>
+
+  <!-- X ticks -->
+  <g class="d-muted" font-size="6" text-anchor="middle" letter-spacing="0.04em">
+    <text x="100" y="346">0</text>
+    <text x="255" y="346">4</text>
+    <text x="410" y="346">8</text>
+    <text x="565" y="346">12</text>
+    <text x="720" y="346">16</text>
+  </g>
+  <text x="752" y="346" class="d-muted" font-size="6.5" letter-spacing="0.08em">n</text>
+
+  <!-- n -->
+  <polyline
+    class="d-line"
+    stroke-width="1.4"
+    points="138.8,330.0 177.5,303.0 216.3,287.2 255.0,276.0 293.8,267.3 332.5,260.2 371.3,254.2 410.0,249.0 448.8,244.4 487.5,240.3 526.3,236.6 565.0,233.2 603.8,230.1 642.5,227.2 681.3,224.5 720.0,222.0"
+  />
+  <circle class="d-fill-surface" cx="720" cy="222" r="2.5" stroke="var(--border-strong)" />
+  <text x="730" y="225" class="d-muted" font-size="7">n</text>
+
+  <!-- n log n -->
+  <polyline
+    class="d-line-ink"
+    stroke-width="1.4"
+    points="177.5,303.0 216.3,269.3 255.0,249.0 293.8,234.5 332.5,223.2 371.3,214.0 410.0,206.2 448.8,199.5 487.5,193.5 526.3,188.3 565.0,183.5 603.8,179.1 642.5,175.1 681.3,171.4 720.0,168.0"
+  />
+  <circle class="d-fill-surface" cx="720" cy="168" r="2.5" stroke="var(--text-2)" />
+  <text x="730" y="171" font-size="7">n log₂n</text>
+
+  <!-- n squared -->
+  <polyline
+    class="d-accent-line"
+    stroke-width="1.6"
+    points="138.8,330.0 177.5,276.0 216.3,244.4 255.0,222.0 293.8,204.6 332.5,190.4 371.3,178.4 410.0,168.0 448.8,158.8 487.5,150.6 526.3,143.2 565.0,136.4 603.8,130.2 642.5,124.4 681.3,119.0 720.0,114.0"
+  />
+  <circle class="d-fill-accent" cx="720" cy="114" r="3" />
+  <text x="730" y="117" class="d-accent" font-size="7">n²</text>
+
+  <!-- 2^n -->
+  <polyline
+    class="d-dash"
+    stroke-width="1.4"
+    points="138.8,303.0 177.5,276.0 216.3,249.0 255.0,222.0 293.8,195.0 332.5,168.0 371.3,141.0 410.0,114.0 448.8,87.0 487.5,60.0"
+  />
+  <circle class="d-fill-surface" cx="487.5" cy="60" r="2.5" stroke="var(--border-strong)" />
+  <text x="497" y="63" font-size="7">2ⁿ</text>
+  <text x="497" y="74" class="d-muted" font-size="5.6">leaves the frame at n = 10</text>
+
+  <!-- Legend note -->
+  <line class="d-line" x1="100" y1="370" x2="876" y2="370" />
+  <text x="100" y="388" class="d-muted" font-size="6.2" letter-spacing="0.03em">
+    The ordering is asymptotic. The vertical distances are not the constants, and the constants are often what you feel.
+  </text>
+  <text x="876" y="388" class="d-accent" font-size="6.2" text-anchor="end" letter-spacing="0.08em">
+    n = 16 · 2ⁿ = 65,536
+  </text>
+</svg>

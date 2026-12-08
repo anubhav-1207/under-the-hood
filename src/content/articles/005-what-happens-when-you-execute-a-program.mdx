@@ -1,0 +1,269 @@
+---
+title: "What Actually Happens When You Execute a Program?"
+description: "Between typing a command and the first instruction lies a chain of kernel, loader and runtime machinery. This is the journey of one process, from fork to exit."
+number: 5
+publishedAt: 2026-10-27
+author: "Daniel Okoye"
+authorRole: "Contributing editor, systems"
+disciplines: ["systems-engineering", "computer-architecture"]
+tags: ["Processes", "ELF", "Virtual Memory", "System Calls"]
+featured: false
+---
+
+import Figure from "../../components/Figure.astro";
+import PullQuote from "../../components/PullQuote.astro";
+import Note from "../../components/Note.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import References from "../../components/References.astro";
+import ExecutionDiagram from "../../components/diagrams/ExecutionDiagram.astro";
+
+You type `./hello` and press return. A fraction of a second later, a line of text appears. The gap between those two events is one of the most densely engineered paths in a modern computer, and almost none of it is visible from the program's source code.
+
+This essay follows a single process through that gap. The details are specific to Linux on x86-64, but the shape is general. A shell creates a child, the kernel replaces its address space with an executable image, a dynamic linker connects that image to shared libraries, a runtime calls `main`, and the processor executes instructions it has never seen before. Every step has a reason, and most of the reasons are consequences of decisions made decades ago.
+
+## The shell is just a program
+
+The shell itself is a process. It reads a line from standard input, parses it, and decides that `./hello` means "execute the file at this path with the current environment". On Linux it typically does this with `fork` followed by `execve`.
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="spawn.c"
+  lines
+  code={`
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main(void) {
+    pid_t pid = fork();
+
+    if (pid == 0) {
+        /* Child: replace this process image with ./hello. */
+        char *argv[] = { "./hello", NULL };
+        execve("./hello", argv, environ);
+        perror("execve");
+        _exit(127);
+    }
+
+    if (pid < 0) {
+        perror("fork");
+        return 1;
+    }
+
+    int status;
+    waitpid(pid, &status, 0);
+
+    if (WIFEXITED(status)) {
+        printf("child exited with %d\\n", WEXITSTATUS(status));
+    }
+    return 0;
+}
+`}
+/>
+
+`fork` duplicates the calling process. The child receives a copy of the parent's memory, file descriptors and signal dispositions. Modern kernels implement the copy lazily: pages are shared read-only until one side writes to them, at which point a page fault triggers a private copy. This is copy-on-write, and it is why `fork` can be cheap even for a process with a large address space.
+
+`execve` is the opposite operation. It does not create a process; it replaces the current process's program. The process identifier stays the same, but the address space, registers, and most of the execution context are discarded and rebuilt from the executable file. If `execve` succeeds, it never returns. The code after it is reachable only on failure.
+
+<Note label="Why fork and exec?">
+  Separating "create a process" from "load a program" allows the child to change its environment between the two calls: redirect file descriptors, drop privileges, set resource limits, change the working directory. A single `spawn` system call would have to accept all of those options as parameters, and the set would grow forever. The two-call design keeps the kernel interface small and lets user space compose policy.
+</Note>
+
+## The kernel reads an ELF
+
+The file `./hello` is not a sequence of instructions. It is an ELF object: a header, a table of program headers, and a set of segments. The kernel reads the first bytes to identify the format, then uses the program headers to decide what to map and where.
+
+<CodeBlock
+  lang="console"
+  label="Terminal"
+  title="readelf -h ./hello"
+  code={`
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Entry point address:               0x1050
+  Number of program headers:         13
+`}
+/>
+
+The entry point is not `main`. It is the address of `_start`, a small assembly routine supplied by the C runtime. Before `_start` runs, the kernel has already mapped the executable's `PT_LOAD` segments, set up a stack containing `argc`, `argv`, `envp`, and the auxiliary vector, and transferred control to the entry point.[^1]
+
+<CodeBlock
+  lang="console"
+  label="Terminal"
+  title="readelf -l ./hello"
+  code={`
+Program Headers:
+  Type           Offset             VirtAddr           FileSiz
+  PHDR           0x0000000000000040 0x0000000000000040 0x0002d8
+  INTERP         0x0000000000000318 0x0000000000000318 0x00001c
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+  LOAD           0x0000000000000000 0x0000000000000000 0x0006b8
+  LOAD           0x0000000000001000 0x0000000000001000 0x0001a5
+  LOAD           0x0000000000002000 0x0000000000002000 0x000120
+  LOAD           0x0000000000002db8 0x0000000000003db8 0x000250
+  DYNAMIC        0x0000000000002dc8 0x0000000000003dc8 0x0001f0
+  GNU_RELRO      0x0000000000002db8 0x0000000000003db8 0x00000048
+`}
+/>
+
+Each `LOAD` segment becomes one or more virtual memory mappings. The mapping is not a copy of the file into RAM; it is a promise that the file's bytes will be available at those addresses. The first access to a page triggers a page fault, and the kernel reads the relevant block from disk. This is demand paging, and it means a program can start before all of its code has been read.
+
+The `INTERP` program header names the dynamic linker. Its presence is why a dynamically linked executable can be smaller than the sum of its libraries, and why a missing shared library produces an error before `main` is reached.
+
+## The address space
+
+The new process sees a virtual address space, not physical memory. The layout is conventional rather than mandatory, but the conventions are strong enough to draw.
+
+<Figure number={1} caption="A schematic of a Linux user address space, and the lifecycle of a process from shell to exit. The stack grows downward on x86-64; the heap grows upward. Shared libraries are mapped between the two. The exact addresses are randomised by ASLR.">
+  <ExecutionDiagram />
+</Figure>
+
+At the bottom are the executable's segments: `.text` for instructions, `.rodata` for constants, `.data` for initialised writable globals, and `.bss` for zero-initialised globals. Above them, the heap grows upward as the allocator requests more memory. Shared libraries are mapped at high addresses chosen by the kernel. The stack starts near the top of the user range and grows downward. The kernel itself lives outside this space, reachable only through system calls or special mappings.
+
+The program does not know any of these addresses at compile time. A position-independent executable is linked as if it will be loaded at address zero, and the loader chooses a base address at run time.[^2] This is address space layout randomisation. It makes exploitation harder, but it also means that a pointer's numeric value is an implementation detail, not a stable identifier.
+
+<CodeBlock
+  lang="c"
+  label="C"
+  title="layout.c"
+  code={`
+#include <stdio.h>
+#include <stdlib.h>
+
+int initialised = 42;
+int zeroed;
+const char *message = "constant";
+
+int main(void) {
+    int local = 7;
+    int *heap = malloc(sizeof(int));
+    *heap = 9;
+
+    printf(".text     %p\\n", (void *)main);
+    printf(".rodata   %p\\n", (void *)message);
+    printf(".data     %p\\n", (void *)&initialised);
+    printf(".bss      %p\\n", (void *)&zeroed);
+    printf("heap      %p\\n", (void *)heap);
+    printf("stack     %p\\n", (void *)&local);
+    printf("library   %p\\n", (void *)printf);
+    return 0;
+}
+`}
+/>
+
+Run it twice and the addresses change. Run it with `setarch -R` and they stop changing. The layout is not part of the C abstract machine; it is part of the platform contract, and the contract includes randomness.
+
+## The dynamic linker
+
+If the executable requested an interpreter, the kernel maps that interpreter and transfers control to it. The dynamic linker then performs a second load: it walks the executable's dynamic section, finds the shared objects it depends on, maps them, and resolves the symbols they import and export.
+
+<CodeBlock
+  lang="console"
+  label="Terminal"
+  title="LD_DEBUG=libs ./hello"
+  code={`
+     12345:     find library=libc.so.6 [0]
+     12345:     trying file=/lib/x86_64-linux-gnu/libc.so.6
+     12345:     calling init: /lib/x86_64-linux-gnu/libc.so.6
+     12345:     initialize program: ./hello
+     12345:     transferring control: ./hello
+`}
+/>
+
+Resolution is lazy by default. A call to `printf` goes through a **procedure linkage table** entry, which jumps to an address stored in the **global offset table**. On the first call, that address points back into the dynamic linker, which resolves the symbol, writes the real address into the GOT, and jumps there. Subsequent calls go directly. The indirection costs one extra memory load per call, and it allows a program to start without resolving symbols it may never use.
+
+<Note label="The cost of indirection">
+  Lazy binding is a trade-off. It reduces startup time and avoids failures for unused symbols, but it makes the first call to each imported function slower and complicates control-flow integrity. `LD_BIND_NOW=1` forces eager resolution; some hardened systems make that the default. The choice is a policy decision about startup latency versus predictability.
+</Note>
+
+Once relocation is complete, the linker calls the executable's initialisers, then transfers control to the entry point. The process is now running the program's own code, but it has not yet reached `main`.
+
+## From _start to main
+
+The C runtime's `_start` is written in assembly because it must read the initial stack before any C function can safely use it. The stack at process entry contains a precise sequence: `argc`, then `argv[0]` through `argv[argc-1]`, a null terminator, the environment strings, and the auxiliary vector. `_start` extracts those values and calls `__libc_start_main`, which initialises the C library, runs constructors, and finally calls `main`.
+
+<CodeBlock
+  lang="text"
+  label="Assembly"
+  title="_start (simplified, x86-64)"
+  lines
+  code={`
+_start:
+    xor  ebp, ebp          ; mark the outermost stack frame
+    mov  r9, rdx           ; rtld_fini
+    pop  rsi               ; argc
+    mov  rdx, rsp          ; argv
+    and  rsp, -16          ; align the stack
+    push rax
+    push rsp
+    xor  r8d, r8d          ; fini
+    xor  ecx, ecx          ; init
+    lea  rdi, [rip + main] ; main
+    call __libc_start_main
+    hlt
+`}
+/>
+
+This is the point where the abstract machine of the C standard meets the concrete machine of the processor. The standard says that `main` is called with two arguments and returns an `int`. The runtime is what makes that true. It also arranges for the return value to become the process exit status, runs `atexit` handlers, flushes standard streams, and calls `_exit`.
+
+## What the processor actually sees
+
+The processor does not know about files, processes or virtual addresses. It fetches instructions from the address in the program counter, decodes them, and executes them against registers and memory. When the program calls `write`, the processor executes a `syscall` instruction, which switches to kernel mode at a predefined entry point. The kernel validates the arguments, performs the I/O, and returns.
+
+<CodeBlock
+  lang="console"
+  label="Terminal"
+  title="strace -f ./hello"
+  code={`
+execve("./hello", ["./hello"], 0x7ffd... /* 48 vars */) = 0
+brk(NULL)                               = 0x55d0...
+mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0x7f...
+openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+mmap(NULL, 20342, PROT_READ, MAP_PRIVATE, 3, 0) = 0x7f...
+openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+mmap(NULL, 2033800, PROT_READ, MAP_PRIVATE|MAP_DENYWRITE, 3, 0) = 0x7f...
+write(1, "hello, world\\n", 13)          = 13
+exit_group(0)                           = ?
+`}
+/>
+
+The `write` call is the only output the program produces. Everything before it is preparation. The `mmap` calls are the loader mapping the C library. The `openat` calls are the dynamic linker reading files. The program's own logic occupies a few instructions between `main` and `write`, and those instructions are dwarfed by the machinery that made them possible.
+
+On a preemptively scheduled operating system, the program does not even run continuously. The scheduler can interrupt it at almost any instruction boundary, save its registers, run another process, and restore it later. The program's view is a single sequential execution; the machine's view is a sequence of time slices. The kernel maintains the illusion.
+
+<Note label="Signals are the exception">
+  A signal interrupts the program's normal control flow at an arbitrary point. The handler runs on the same stack unless the program arranged otherwise. This is why signal handlers may only call async-signal-safe functions: the program may have been interrupted in the middle of `malloc`, and calling `malloc` again from the handler can corrupt the allocator's state.
+</Note>
+
+## Exit, and the parent
+
+When `main` returns, the runtime calls `exit`, which runs `atexit` handlers, flushes streams, and invokes `exit_group`. The kernel releases the process's memory mappings, closes its file descriptors, and marks it as a zombie: a process table entry with an exit status but no resources.
+
+The zombie exists so that the parent can collect the status with `wait` or `waitpid`. Until it does, the entry remains. If the parent exits first, the child is reparented to `init` or a subreaper, which reaps it. A long-running parent that never waits accumulates zombies, which is a resource leak even though the zombie itself uses almost nothing.
+
+<Note label="Exit status is not a boolean">
+  A process exit status is an eight-bit value, and the shell maps it to a number between 0 and 255. `0` conventionally means success. A program killed by a signal is reported differently: the shell adds 128 to the signal number, so a segmentation fault (signal 11) appears as 139. Conflating "non-zero" with "failed" is usually fine; conflating "139" with "the program returned 139" is not.
+</Note>
+
+The whole journey, from `fork` to `waitpid`, is a sequence of contracts. The shell relies on the kernel's process interface. The kernel relies on the ELF format. The dynamic linker relies on the symbol table. The runtime relies on the ABI's calling convention. The processor relies on the instruction set. Each contract hides the one below it, and each one can be inspected when the abstraction leaks.
+
+That is the practical value of following the path once. When a binary fails with "cannot execute binary file", you know to check the ELF header and the interpreter. When a program crashes before `main`, you know to look at constructors and the dynamic linker. When `strace` shows an unexpected `mmap`, you know which component is asking. The machine is complicated, but it is not mysterious.
+
+<References
+  items={[
+    { authors: "Randal E. Bryant and David R. O'Hallaron", title: "Computer Systems: A Programmer's Perspective", year: "2015", publisher: "Pearson" },
+    { authors: "Michael Kerrisk", title: "The Linux Programming Interface", year: "2010", publisher: "No Starch Press" },
+    { authors: "Tool Interface Standard (TIS) Committee", title: "Executable and Linkable Format (ELF) Specification", year: "1995", note: "Version 1.2." },
+    { authors: "Russ Cox, Frans Kaashoek and Robert Morris", title: "xv6: a simple, Unix-like teaching operating system", year: "2023", url: "https://pdos.csail.mit.edu/6.828/2023/xv6/book-riscv-rev3.pdf" },
+    { authors: "Andrew S. Tanenbaum and Herbert Bos", title: "Modern Operating Systems", year: "2014", publisher: "Pearson" },
+  ]}
+/>
+
+[^1]: The exact stack layout is defined by the System V ABI for x86-64, section 3.4.1. The auxiliary vector contains information such as the page size, the hardware capability bits, and the address of the program headers.
+
+[^2]: Position-independent executables are not the only option. A statically linked executable has no `INTERP` segment and no dynamic symbol table; it is larger but has fewer startup dependencies. A non-PIE executable is loaded at a fixed address, which is simpler but incompatible with full ASLR.

@@ -1,0 +1,69 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  label?: string;
+}
+
+const { headings, label = "Contents" } = Astro.props;
+
+let section = 0;
+
+const items = headings
+  .filter((heading) => heading.depth === 2 || heading.depth === 3)
+  .filter((heading) => !/^(footnotes|references)$/i.test(heading.text.trim()))
+  .map((heading) => {
+    if (heading.depth === 2) section += 1;
+    return {
+      ...heading,
+      num:
+        heading.depth === 2
+          ? String(section).padStart(2, "0")
+          : "·",
+    };
+  });
+
+const sectionCount = items.filter((item) => item.depth === 2).length;
+---
+
+<nav class="toc" aria-label="On this page" data-toc>
+  <div class="toc__head">
+    <span>{label}</span>
+    <span>{String(sectionCount).padStart(2, "0")} sections</span>
+  </div>
+  <ol class="toc__list">
+    {
+      items.map((item) => (
+        <li
+          class:list={[
+            "toc__item",
+            item.depth === 3 && "toc__item--lvl3",
+          ]}
+        >
+          <a
+            class="toc__link"
+            href={`#${item.slug}`}
+            data-toc-link
+          >
+            <span class="toc__num" aria-hidden="true">{item.num}</span>
+            <span>{item.text}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="toc__foot">
+    <div class="toc__progress-meta">
+      <span>Reading progress</span>
+      <span data-reading-percent>0%</span>
+    </div>
+    <div class="toc__progress-bar">
+      <span data-toc-progress></span>
+    </div>
+  </div>
+</nav>

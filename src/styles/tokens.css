@@ -1,0 +1,117 @@
+/* ==========================================================================
+   UNDER THE HOOD — Design tokens
+   Graphite & electric lime. Accent is a signal, never a surface.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Colour — light */
+  --bg: #ffffff;
+  --surface: #f5f6f4;
+  --surface-2: #eef1ed;
+  --code-bg: #f0f2ef;
+  --text: #171b19;
+  --text-2: #68716b;
+  --text-3: #646e67;
+  --border: #e4e8e4;
+  --border-strong: #c8d0c9;
+  --accent: #a6ce69;
+  --accent-hover: #91b956;
+  --accent-ink: #344c23;
+  --on-accent: #26371b;
+  --link: #526d3b;
+  --selection: #dcebc6;
+  --focus: #526d3b;
+  --mark: #e7f1d6;
+  --shadow: 0 1px 0 rgb(23 27 25 / 4%);
+
+  /* Typefaces */
+  --font-serif: "Newsreader Variable", Newsreader, "Iowan Old Style", Georgia,
+    "Times New Roman", serif;
+  --font-sans: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+
+  /* Type scale */
+  --fs-2xs: 0.625rem;
+  --fs-xs: 0.6875rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-body: 1.0625rem;
+  --fs-prose: 1.1875rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.25rem;
+  --fs-3xl: clamp(2.5rem, 4.8vw, 3.9rem);
+  --fs-4xl: clamp(2.85rem, 6.2vw, 5.5rem);
+  --fs-display: clamp(3.1rem, 7.4vw, 6.6rem);
+
+  --lh-tight: 1.02;
+  --lh-heading: 1.12;
+  --lh-body: 1.6;
+  --lh-prose: 1.76;
+
+  /* Spacing */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+  --sp-10: 8rem;
+
+  /* Structure */
+  --shell: 1180px;
+  --pad-x: clamp(1.25rem, 5vw, 3rem);
+  --grid-gap: clamp(1rem, 2vw, 1.5rem);
+  --measure: 45.5rem; /* 728px reading column */
+  --header-h: 5.5rem;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius: 4px;
+
+  /* Rules */
+  --rule: 1px solid var(--border);
+  --rule-strong: 1px solid var(--border-strong);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 420ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #171b19;
+  --surface: #202622;
+  --surface-2: #272f29;
+  --code-bg: #111613;
+  --text: #f0f3ef;
+  --text-2: #a0aaa1;
+  --text-3: #8f9a91;
+  --border: #39443c;
+  --border-strong: #566258;
+  --accent: #a6ce69;
+  --accent-hover: #b8dc83;
+  --accent-ink: #b8dc83;
+  --on-accent: #26371b;
+  --link: #b8dc83;
+  --selection: #344c23;
+  --focus: #b8dc83;
+  --mark: #2b3a22;
+  --shadow: 0 1px 0 rgb(0 0 0 / 24%);
+}
+
+@media (max-width: 736px) {
+  :root {
+    --fs-prose: 1.09375rem; /* 17.5px */
+    --grid-gap: 1rem;
+  }
+}

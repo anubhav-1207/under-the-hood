@@ -1,0 +1,156 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label = "The memory layout of a padded struct, and two counters sharing a cache line" } =
+  Astro.props;
+---
+
+<svg
+  class="diagram"
+  viewBox="0 0 900 520"
+  role="img"
+  aria-label={label}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title>{label}</title>
+
+  <!-- A. Struct layout -->
+  <text x="24" y="30" class="d-accent" font-size="7" letter-spacing="0.14em">A / ONE STRUCT, IN MEMORY</text>
+  <text x="24" y="52" font-size="7.5" letter-spacing="0.01em">
+    struct Sample &#123; char tag; int value; char flag; double total; &#125;;
+  </text>
+
+  <!-- Byte ruler -->
+  <g class="d-muted" font-size="5.5" letter-spacing="0.06em" text-anchor="middle">
+    <text x="130" y="72">0x00</text>
+    <text x="234" y="72">0x04</text>
+    <text x="338" y="72">0x08</text>
+    <text x="546" y="72">0x10</text>
+    <text x="754" y="72">0x18</text>
+  </g>
+  <g class="d-line" stroke-width="0.7">
+    <line x1="130" y1="76" x2="130" y2="82" />
+    <line x1="234" y1="76" x2="234" y2="82" />
+    <line x1="338" y1="76" x2="338" y2="82" />
+    <line x1="546" y1="76" x2="546" y2="82" />
+    <line x1="754" y1="76" x2="754" y2="82" />
+  </g>
+
+  <!-- Bytes -->
+  <g stroke-width="1">
+    <rect class="d-box-surface" x="130" y="86" width="26" height="34" />
+    <rect class="d-fill-muted" x="156" y="86" width="78" height="34" />
+    <rect class="d-box-surface" x="234" y="86" width="104" height="34" />
+    <rect class="d-box-surface" x="338" y="86" width="26" height="34" />
+    <rect class="d-fill-muted" x="364" y="86" width="182" height="34" />
+    <rect class="d-box-accent" x="546" y="86" width="208" height="34" />
+  </g>
+
+  <text x="143" y="107" text-anchor="middle" font-size="6.5">tag</text>
+  <text x="195" y="107" text-anchor="middle" class="d-muted" font-size="6.2">padding</text>
+  <text x="286" y="107" text-anchor="middle" font-size="6.5">value</text>
+  <text x="351" y="107" text-anchor="middle" font-size="6.5">flag</text>
+  <text x="455" y="107" text-anchor="middle" class="d-muted" font-size="6.2">padding</text>
+  <text x="650" y="107" text-anchor="middle" font-size="6.5">total</text>
+
+  <g class="d-muted" font-size="5.8" text-anchor="middle">
+    <text x="143" y="134">char · 1 byte</text>
+    <text x="195" y="134">3 bytes</text>
+    <text x="286" y="134">int · 4 bytes</text>
+    <text x="455" y="134">7 bytes</text>
+    <text x="650" y="134">double · 8 bytes</text>
+  </g>
+  <text x="351" y="148" class="d-muted" font-size="5.8" text-anchor="middle">char · 1</text>
+  <path class="d-line" d="M351 88 V144" />
+
+  <g class="d-muted" font-size="5.8" text-anchor="middle">
+    <text x="130" y="168">0</text>
+    <text x="234" y="168">4</text>
+    <text x="338" y="168">8</text>
+    <text x="546" y="168">16</text>
+    <text x="754" y="168">24</text>
+  </g>
+  <text x="24" y="198" class="d-accent" font-size="6.5" letter-spacing="0.04em">
+    sizeof(Sample) = 24 bytes, not 14. Alignment inserts the gaps.
+  </text>
+
+  <line class="d-line" x1="24" y1="218" x2="876" y2="218" />
+
+  <!-- B. False sharing -->
+  <text x="24" y="250" class="d-accent" font-size="7" letter-spacing="0.14em">B / FALSE SHARING</text>
+  <text x="24" y="270" class="d-muted" font-size="6.3">
+    Two cores write different fields. The fields happen to share one 64-byte cache line.
+  </text>
+
+  <g class="d-muted" font-size="6" letter-spacing="0.06em">
+    <text x="24" y="312">LINE 0</text>
+    <text x="24" y="394">LINE 1</text>
+  </g>
+
+  <!-- Cache line 0: 16 cells x 4 bytes -->
+  <g>
+    {
+      Array.from({ length: 16 }).map((_, i) => (
+        <rect
+          class={i === 0 ? "d-node-accent" : i === 1 ? "d-box-accent" : "d-box"}
+          x={130 + i * 39}
+          y="296"
+          width="39"
+          height="38"
+        />
+      ))
+    }
+  </g>
+  <g text-anchor="middle" font-size="6.2">
+    <text x="149.5" y="319" class="d-on-accent">T0</text>
+    <text x="188.5" y="319" class="d-accent">T1</text>
+  </g>
+  <g class="d-muted" font-size="5.4" text-anchor="middle">
+    <text x="149.5" y="330">offset 0</text>
+    <text x="188.5" y="330">offset 4</text>
+  </g>
+
+  <!-- Bracket: same line -->
+  <g class="d-line" stroke-width="0.8">
+    <path d="M130 342 V350 H754" />
+    <path d="M130 342 V346" />
+    <path d="M754 342 V346" />
+  </g>
+  <text x="442" y="362" class="d-accent" font-size="6" text-anchor="middle" letter-spacing="0.1em">
+    ONE 64-BYTE LINE · ONE COHERENCE UNIT
+  </text>
+
+  <!-- Cache line 1 -->
+  <g>
+    {
+      Array.from({ length: 16 }).map((_, i) => (
+        <rect
+          class="d-box"
+          x={130 + i * 39}
+          y="378"
+          width="39"
+          height="38"
+        />
+      ))
+    }
+  </g>
+  <text x="442" y="402" class="d-muted" font-size="5.8" text-anchor="middle" letter-spacing="0.08em">
+    unrelated data
+  </text>
+
+  <!-- Byte offsets beneath -->
+  <g class="d-muted" font-size="5.4" text-anchor="middle">
+    <text x="130" y="432">0</text>
+    <text x="442" y="432">32</text>
+    <text x="754" y="432">63</text>
+  </g>
+
+  <text x="24" y="466" class="d-muted" font-size="6.3">
+    Each write invalidates the other core's copy. The cache coherence protocol serialises work that never touched shared data.
+  </text>
+  <text x="24" y="488" class="d-accent" font-size="6.3" letter-spacing="0.02em">
+    Fix: separate hot, independently written values onto separate lines — or keep them thread-local.
+  </text>
+</svg>

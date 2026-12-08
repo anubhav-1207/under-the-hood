@@ -1,0 +1,99 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleRow from "../../components/ArticleRow.astro";
+import { TOPICS } from "../../lib/topics";
+import { getArticles, getArticlesByTopic, topicCounts } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const all = await getArticles();
+  const counts = topicCounts(all);
+
+  return TOPICS.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { topic, count: counts[topic.slug] ?? 0 },
+  }));
+}
+
+const { topic, count } = Astro.props;
+const articles = await getArticlesByTopic(topic.slug);
+---
+
+<BaseLayout
+  title={topic.name}
+  description={topic.description}
+>
+  <header class="page-head">
+    <div class="shell">
+      <div class="page-head__label">
+        <span class="label">Discipline {topic.index}</span>
+        <a class="mono-sm dim" href="/topics">All topics ↑</a>
+      </div>
+
+      <div class="grid">
+        <h1 class="page-head__title">{topic.name}</h1>
+        <aside class="page-head__aside">
+          <p class="page-head__desc">{topic.description}</p>
+          <p class="page-head__meta mono-sm">
+            {String(count).padStart(2, "0")} essays filed · {topic.scope}
+          </p>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="topic-essays">
+    <div class="shell">
+      <div class="filter-bar" aria-label="Browse other disciplines">
+        <span class="filter-bar__label">Discipline</span>
+        <a href="/essays">All</a>
+        {
+          TOPICS.map((entry) => (
+            <a
+              href={`/topics/${entry.slug}`}
+              aria-current={entry.slug === topic.slug ? "page" : undefined}
+            >
+              {entry.name}
+            </a>
+          ))
+        }
+      </div>
+
+      <h2 class="sr-only" id="topic-essays">Essays in {topic.name}</h2>
+      <ol class="article-list">
+        {
+          articles.map((article) => (
+            <ArticleRow article={article} showDescription />
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="topic-questions">
+    <div class="shell">
+      <div class="section-head">
+        <h2 class="section-head__title" id="topic-questions">
+          <span class="section-head__index">Q</span> Open questions
+        </h2>
+        <span class="section-head__note">Not a syllabus</span>
+      </div>
+
+      <ol class="open-questions">
+        {
+          topic.questions.map((question, index) => (
+            <li>
+              <span class="num">{String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{question}</h3>
+                <p>
+                  Questions like these guide the commissioning desk. They are
+                  not claims, and they do not have a single correct answer.
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</BaseLayout>

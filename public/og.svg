@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#171b19"/>
+  <rect x="72" y="64" width="1" height="502" fill="#39443c"/>
+  <rect x="108" y="64" width="8" height="8" fill="#a6ce69"/>
+
+  <text x="132" y="80" font-family="Georgia, 'Times New Roman', serif" font-size="26" letter-spacing="4" fill="#f0f3ef">UNDER THE HOOD</text>
+  <text x="132" y="108" font-family="monospace" font-size="11" letter-spacing="3.4" fill="#a0aaa1">A JOURNAL OF COMPUTING &amp; ENGINEERING</text>
+  <text x="1128" y="80" text-anchor="end" font-family="monospace" font-size="11" letter-spacing="3" fill="#a6ce69">ISSUE 04</text>
+
+  <text x="132" y="286" font-family="Georgia, 'Times New Roman', serif" font-size="78" letter-spacing="-2" fill="#f0f3ef">Understanding systems,</text>
+  <text x="132" y="372" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-style="italic" letter-spacing="-2" fill="#f0f3ef">not just using them.</text>
+
+  <rect x="132" y="418" width="46" height="4" fill="#a6ce69"/>
+
+  <text x="132" y="486" font-family="monospace" font-size="10.5" letter-spacing="2.6" fill="#77827a">LANGUAGES · ARCHITECTURE · ALGORITHMS · AI · MATHEMATICS · SYSTEMS</text>
+
+  <line x1="72" y1="566" x2="1128" y2="566" stroke="#39443c" stroke-width="1"/>
+  <text x="72" y="596" font-family="monospace" font-size="10" letter-spacing="2.2" fill="#77827a">INDEPENDENT · READER-SUPPORTED · 2026</text>
+  <text x="1128" y="596" text-anchor="end" font-family="monospace" font-size="10" letter-spacing="2.2" fill="#a6ce69">UNDERTHEHOOD.DEV</text>
+</svg>

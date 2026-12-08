@@ -1,0 +1,233 @@
+---
+title: "The Mathematics Behind a Neural Network"
+description: "Strip away the frameworks and a neural network is a composition of linear maps and simple nonlinearities, trained by following a gradient. This is the whole calculation."
+number: 4
+publishedAt: 2026-10-06
+author: "Priya Raman"
+authorRole: "Contributing editor, machine learning"
+disciplines: ["artificial-intelligence", "mathematics"]
+tags: ["Linear Algebra", "Backpropagation", "Optimisation", "Gradient Descent"]
+featured: false
+---
+
+import Figure from "../../components/Figure.astro";
+import PullQuote from "../../components/PullQuote.astro";
+import Note from "../../components/Note.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import References from "../../components/References.astro";
+import NeuralNetDiagram from "../../components/diagrams/NeuralNetDiagram.astro";
+
+A neural network is often introduced through a diagram of circles and arrows, then implemented through a library that hides the diagram. Both presentations obscure the same fact: the network is a function with a large number of parameters, and training is an optimisation problem over those parameters. The circles are just entries in a matrix. The arrows are matrix multiplication. The learning is the chain rule applied repeatedly.
+
+This essay derives a small feed-forward network from first principles. It assumes comfort with vectors and matrices and no familiarity with machine learning. The goal is not to make you a practitioner of deep learning; it is to make the notation in every paper, framework and error message legible.
+
+## One neuron is a dot product
+
+A single artificial neuron receives a vector <span class="math-i">x</span> of inputs, multiplies each by a weight, adds a bias, and applies a nonlinear function:
+
+<div class="equation">
+  z = w<sup>T</sup>x + b &nbsp;&nbsp;&nbsp; a = f(z)
+  <span class="equation__note">the pre-activation and the activation</span>
+</div>
+
+The dot product <span class="math-i">w</span><sup>T</sup><span class="math-i">x</span> measures alignment. If the weight vector points in the same direction as the input, the result is large and positive; if it points the other way, the result is large and negative. The bias shifts the threshold. The nonlinearity <span class="math-i">f</span> decides how the neuron responds: a rectified linear unit returns zero for negative inputs and the input itself for positive ones; a sigmoid squashes the result into the interval between zero and one.
+
+Without <span class="math-i">f</span>, a stack of neurons would collapse into a single linear map. This is the single most important algebraic fact about neural networks. A composition of linear functions is linear:
+
+<div class="equation">
+  W<sub>2</sub>(W<sub>1</sub>x) = (W<sub>2</sub>W<sub>1</sub>)x
+  <span class="equation__note">depth without nonlinearity buys nothing</span>
+</div>
+
+The nonlinearity is what allows the composition to represent functions that are not linear in the input. Everything else — depth, width, attention, convolution — is a way of arranging linear maps and nonlinearities so that the resulting function is convenient to optimise and appropriate for the data.[^1]
+
+## Layers are matrices
+
+A layer applies the same operation to every neuron simultaneously. If the layer has <span class="math-i">n</span> inputs and <span class="math-i">m</span> outputs, its weights form an <span class="math-i">m</span> × <span class="math-i">n</span> matrix. The layer's output is:
+
+<div class="equation">
+  h = f(Wx + b)
+  <span class="equation__note">W ∈ ℝ<sup>m×n</sup>, b ∈ ℝ<sup>m</sup></span>
+</div>
+
+The function is applied elementwise. The matrix multiplication performs <span class="math-i">mn</span> multiplications and roughly the same number of additions. For a batch of <span class="math-i">B</span> inputs, the input becomes a <span class="math-i">B</span> × <span class="math-i">n</span> matrix, and the same weights produce a <span class="math-i">B</span> × <span class="math-i">m</span> matrix. This is why GPUs matter: the operation is a dense matrix multiply, and dense matrix multiplication is one of the most heavily optimised routines in computing.
+
+<Figure number={1} caption="A three-layer feed-forward network. Each edge is a scalar weight; each layer is a matrix. The highlighted path shows one route through the network, but every input influences every output in the next layer. The equations on the right are the same pass written symbolically.">
+  <NeuralNetDiagram />
+</Figure>
+
+A network with two hidden layers composes three affine maps and two nonlinearities:
+
+<div class="equation">
+  h<sub>1</sub> = f(W<sub>1</sub>x + b<sub>1</sub>)<br />
+  h<sub>2</sub> = f(W<sub>2</sub>h<sub>1</sub> + b<sub>2</sub>)<br />
+  ŷ = W<sub>3</sub>h<sub>2</sub> + b<sub>3</sub>
+</div>
+
+The final layer usually has no nonlinearity because its output is interpreted as a score or a prediction rather than a hidden representation. For regression, <span class="math-i">ŷ</span> is the prediction. For classification, it is a vector of logits that will be converted into probabilities.
+
+## Loss turns prediction into a number
+
+Training needs a scalar that measures how wrong the network is. For regression, the mean squared error is the standard choice:
+
+<div class="equation">
+  L = (1/B) Σ<sub>i</sub> (ŷ<sub>i</sub> − y<sub>i</sub>)<sup>2</sup>
+  <span class="equation__note">mean squared error over a batch</span>
+</div>
+
+For classification, the usual choice is cross-entropy between the predicted distribution and the true label. The logits are first converted to probabilities with the softmax function:[^2]
+
+<div class="equation">
+  p<sub>k</sub> = exp(z<sub>k</sub>) / Σ<sub>j</sub> exp(z<sub>j</sub>)
+  <span class="equation__note">softmax over the class axis</span>
+</div>
+
+Then the loss for a true class <span class="math-i">c</span> is the negative log probability:
+
+<div class="equation">
+  L = −log p<sub>c</sub>
+  <span class="equation__note">cross-entropy for one example</span>
+</div>
+
+The combination of softmax and cross-entropy has a clean derivative. If <span class="math-i">p</span> is the predicted distribution and <span class="math-i">y</span> is a one-hot vector for the true class, then the gradient of the loss with respect to the logits is simply <span class="math-i">p − y</span>. This is not an accident; it is why the pair is used together. The exponential ensures positive probabilities, the logarithm undoes the exponential, and the derivative collapses to a subtraction.
+
+<Note label="Why not accuracy?">
+  Accuracy is a step function: a small change in a weight either changes the predicted class or does not. Its gradient is zero almost everywhere, so gradient descent has nothing to follow. A loss function must be differentiable and must change smoothly as the prediction changes. Cross-entropy penalises confident wrong answers much more heavily than uncertain ones, which gives the optimiser a useful direction.
+</Note>
+
+## Training is gradient descent
+
+The parameters are the entries of the weight matrices and bias vectors. Training adjusts them to reduce the loss. The simplest algorithm is gradient descent:
+
+<div class="equation">
+  θ ← θ − η ∇<sub>θ</sub>L
+  <span class="equation__note">θ is the full parameter vector, η is the learning rate</span>
+</div>
+
+The gradient points in the direction of steepest increase of the loss. Moving against it decreases the loss, at least for a sufficiently small step. The learning rate <span class="math-i">η</span> controls the step size. Too small and training is slow; too large and the loss can oscillate or diverge.
+
+Computing the gradient is the difficult part. A network can have millions or billions of parameters, and the loss depends on all of them through a deep composition. The chain rule gives the answer, but applying it naively would require a separate pass for every parameter. Backpropagation computes all of the gradients in one backward pass by reusing intermediate results.
+
+## Backpropagation is the chain rule, organised
+
+Consider a single scalar output and a scalar loss. The derivative of the loss with respect to an early weight is the product of the derivatives along every path from that weight to the loss. Backpropagation evaluates those products from the output backwards, caching the derivative of the loss with respect to each layer's pre-activation. That cached quantity is usually called <span class="math-i">δ</span>.
+
+For the three-layer network above, with <span class="math-i">L</span> the loss and <span class="math-i">z<sub>i</sub></span> the pre-activation of layer <span class="math-i">i</span>:
+
+<div class="equation">
+  δ<sub>3</sub> = ∂L/∂z<sub>3</sub><br />
+  δ<sub>2</sub> = (W<sub>3</sub><sup>T</sup>δ<sub>3</sub>) ⊙ f′(z<sub>2</sub>)<br />
+  δ<sub>1</sub> = (W<sub>2</sub><sup>T</sup>δ<sub>2</sub>) ⊙ f′(z<sub>1</sub>)
+  <span class="equation__note">⊙ is the elementwise product</span>
+</div>
+
+The weight gradients follow directly:
+
+<div class="equation">
+  ∂L/∂W<sub>3</sub> = δ<sub>3</sub>h<sub>2</sub><sup>T</sup> &nbsp;&nbsp;&nbsp;
+  ∂L/∂b<sub>3</sub> = δ<sub>3</sub><br />
+  ∂L/∂W<sub>2</sub> = δ<sub>2</sub>h<sub>1</sub><sup>T</sup> &nbsp;&nbsp;&nbsp;
+  ∂L/∂b<sub>2</sub> = δ<sub>2</sub>
+</div>
+
+Each layer's gradient is an outer product of its incoming error and its input. The matrix dimensions confirm the formula: <span class="math-i">δ<sub>2</sub></span> has the shape of layer 2's output, <span class="math-i">h<sub>1</sub></span> has the shape of layer 1's output, and their outer product has the shape of <span class="math-i">W<sub>2</sub></span>.
+
+The backward pass therefore costs roughly the same as the forward pass. It requires storing the activations from the forward pass, which is why training a deep network needs much more memory than running it for inference. This is the origin of the "activation memory" line in every training report.
+
+## A minimal implementation
+
+The following NumPy program trains the network in Figure 1 on a tiny regression problem. It is deliberately explicit: no autograd, no optimiser library, no framework. Every gradient is written out.
+
+<CodeBlock
+  lang="python"
+  label="Python"
+  title="network.py"
+  lines
+  code={`
+import numpy as np
+
+rng = np.random.default_rng(7)
+
+# Data: y = sin(x1) + 0.5 * x2, with noise.
+X = rng.normal(size=(512, 3))
+y = np.sin(X[:, 0]) + 0.5 * X[:, 1] + 0.05 * rng.normal(size=512)
+
+def relu(z):
+    return np.maximum(z, 0.0)
+
+def relu_grad(z):
+    return (z > 0.0).astype(float)
+
+# Parameters: 3 -> 16 -> 16 -> 1
+W1 = rng.normal(scale=np.sqrt(2 / 3), size=(16, 3));  b1 = np.zeros(16)
+W2 = rng.normal(scale=np.sqrt(2 / 16), size=(16, 16)); b2 = np.zeros(16)
+W3 = rng.normal(scale=np.sqrt(2 / 16), size=(1, 16));  b3 = np.zeros(1)
+
+learning_rate = 1e-2
+
+for step in range(3000):
+    # Forward pass, keeping the intermediates for the backward pass.
+    z1 = X @ W1.T + b1
+    h1 = relu(z1)
+    z2 = h1 @ W2.T + b2
+    h2 = relu(z2)
+    prediction = h2 @ W3.T + b3
+
+    loss = np.mean((prediction[:, 0] - y) ** 2)
+
+    # Backward pass.
+    d_prediction = 2 * (prediction[:, 0] - y) / len(y)
+    dW3 = d_prediction[:, None].T @ h2
+    db3 = np.array([d_prediction.sum()])
+    dh2 = d_prediction[:, None] @ W3
+
+    dz2 = dh2 * relu_grad(z2)
+    dW2 = dz2.T @ h1
+    db2 = dz2.sum(axis=0)
+    dh1 = dz2 @ W2
+
+    dz1 = dh1 * relu_grad(z1)
+    dW1 = dz1.T @ X
+    db1 = dz1.sum(axis=0)
+
+    # Gradient descent.
+    W1 -= learning_rate * dW1; b1 -= learning_rate * db1
+    W2 -= learning_rate * dW2; b2 -= learning_rate * db2
+    W3 -= learning_rate * dW3; b3 -= learning_rate * db3
+
+    if step % 500 == 0:
+        print(f"step {step:4d}  loss {loss:.5f}")
+`}
+/>
+
+The program is short because the network is small. It is also fragile in ways that matter. The learning rate is fixed. There is no validation split, so the reported loss says nothing about generalisation. The initialisation is a heuristic. The gradients assume the loss is the mean squared error and the activation is ReLU. Change either and the backward pass must change with it.
+
+<Note label="Automatic differentiation">
+  Frameworks do not remove the mathematics; they automate the bookkeeping. Reverse-mode automatic differentiation records the operations performed during the forward pass and applies the chain rule in reverse. The result is the same set of gradients, computed without hand-writing each derivative. The cost is memory for the tape and a more complex execution model. It is an engineering convenience, not a different theory of learning.
+</Note>
+
+## What the mathematics does not guarantee
+
+The derivation shows how to reduce a loss on training data. It does not show that the reduction will generalise to unseen data. Generalisation depends on the relationship between the training distribution and the test distribution, on the capacity of the model, on the amount and diversity of the data, and on regularisation. None of those are consequences of the chain rule.
+
+There are also optimisation questions the derivation leaves open. The loss surface of a deep network is non-convex; gradient descent is not guaranteed to find a global minimum. In practice, stochastic gradient descent finds solutions that generalise well, but the reasons are still an active area of research. The mathematics tells you what the gradient is. It does not tell you that following it will produce a model you want.
+
+<Note label="Scaling is not just more of the same">
+  Increasing width, depth and data changes behaviour, not only accuracy. Large models can perform tasks that smaller models cannot, and the relationship between loss and model size is often smooth over many orders of magnitude. Why this happens is not fully understood. The honest statement is that scaling laws are empirical regularities, not theorems.
+</Note>
+
+The value of the derivation is diagnostic. When a model fails to train, the questions become concrete: Is the loss differentiable? Are the gradients flowing? Is the learning rate appropriate? Is the activation saturating? Is the data normalised? When a model trains but does not generalise, the questions move to capacity, regularisation and distribution shift. The circles-and-arrows diagram is a picture of a matrix. The matrix is the thing you can reason about.
+
+<References
+  items={[
+    { authors: "Ian Goodfellow, Yoshua Bengio and Aaron Courville", title: "Deep Learning", year: "2016", publisher: "MIT Press", url: "https://www.deeplearningbook.org" },
+    { authors: "Christopher M. Bishop", title: "Pattern Recognition and Machine Learning", year: "2006", publisher: "Springer" },
+    { authors: "Michael A. Nielsen", title: "Neural Networks and Deep Learning", year: "2015", url: "http://neuralnetworksanddeeplearning.com" },
+    { authors: "David E. Rumelhart, Geoffrey E. Hinton and Ronald J. Williams", title: "Learning representations by back-propagating errors", year: "1986", note: "Nature 323, 533–536." },
+    { authors: "Bernhard Schölkopf and Alexander J. Smola", title: "Learning with Kernels", year: "2002", publisher: "MIT Press" },
+  ]}
+/>
+
+[^1]: The universal approximation theorem says that a feed-forward network with a single hidden layer and a suitable nonlinearity can approximate any continuous function on a compact set to arbitrary accuracy. It says nothing about how many units are required, how much data is needed, or whether gradient descent will find the approximation. Those are the questions that matter in practice.
+
+[^2]: The softmax function is shift-invariant: adding the same constant to every logit leaves the probabilities unchanged. Implementations subtract the maximum logit before exponentiating for numerical stability. The mathematical result is identical; the floating-point result is not.

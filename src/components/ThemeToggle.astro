@@ -1,0 +1,45 @@
+---
+/**
+ * Persistent, accessible light/dark control.
+ * The active theme is applied before paint by an inline script in BaseLayout.
+ */
+---
+
+<button
+  class="theme-toggle"
+  type="button"
+  data-theme-toggle
+  aria-label="Toggle colour theme"
+  title="Toggle colour theme"
+>
+  <svg
+    class="theme-toggle__icon theme-toggle__icon--sun"
+    width="13"
+    height="13"
+    viewBox="0 0 16 16"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1" />
+    <path
+      d="M8 0.75V2.25M8 13.75V15.25M0.75 8H2.25M13.75 8H15.25M2.87 2.87L3.93 3.93M12.07 12.07L13.13 13.13M13.13 2.87L12.07 3.93M3.93 12.07L2.87 13.13"
+      stroke="currentColor"
+      stroke-width="1"
+      stroke-linecap="round"></path>
+  </svg>
+  <svg
+    class="theme-toggle__icon theme-toggle__icon--moon"
+    width="13"
+    height="13"
+    viewBox="0 0 16 16"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M13.5 9.6A5.9 5.9 0 0 1 6.4 2.5 6 6 0 1 0 13.5 9.6Z"
+      stroke="currentColor"
+      stroke-width="1"
+      stroke-linejoin="round"></path>
+  </svg>
+  <span class="theme-toggle__label" data-theme-label>Theme</span>
+</button>

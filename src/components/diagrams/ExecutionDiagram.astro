@@ -1,0 +1,105 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label = "A process address space and the path from invocation to exit" } =
+  Astro.props;
+---
+
+<svg
+  class="diagram"
+  viewBox="0 0 900 480"
+  role="img"
+  aria-label={label}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <title>{label}</title>
+
+  <!-- A. Address space -->
+  <text x="24" y="30" class="d-accent" font-size="7" letter-spacing="0.14em">A / ADDRESS SPACE</text>
+  <text x="24" y="48" class="d-muted" font-size="6" letter-spacing="0.1em">HIGH ADDRESS</text>
+  <text x="380" y="48" class="d-muted" font-size="6" letter-spacing="0.1em" text-anchor="end">LOW ADDRESS</text>
+
+  <rect class="d-dash" x="24" y="56" width="356" height="22" />
+  <text x="36" y="70" class="d-muted" font-size="6.5">kernel — outside the user address space</text>
+
+  <g font-size="7">
+    <rect class="d-box-surface" x="24" y="86" width="356" height="50" />
+    <text x="36" y="102" letter-spacing="0.1em">STACK</text>
+    <text x="36" y="116" class="d-muted" font-size="6.3">argv, envp, auxv · grows toward lower addresses</text>
+    <path class="d-accent-line" d="M366 96 V124" />
+    <path class="d-accent-line" d="M362 119 l4 5 4 -5" />
+
+    <rect class="d-box" x="24" y="144" width="356" height="32" />
+    <text x="36" y="159" letter-spacing="0.1em">MAPPINGS</text>
+    <text x="36" y="170" class="d-muted" font-size="6.3">shared objects, memory-mapped files</text>
+
+    <rect class="d-box-surface" x="24" y="184" width="356" height="56" />
+    <text x="36" y="200" letter-spacing="0.1em">HEAP</text>
+    <text x="36" y="214" class="d-muted" font-size="6.3">allocator arenas · grows toward higher addresses</text>
+    <path class="d-accent-line" d="M366 228 V200" />
+    <path class="d-accent-line" d="M362 205 l4 -5 4 5" />
+
+    <rect class="d-box" x="24" y="248" width="356" height="26" />
+    <text x="36" y="263" letter-spacing="0.1em">.BSS</text>
+    <text x="36" y="270" class="d-muted" font-size="5.8">zero-initialised globals</text>
+
+    <rect class="d-box" x="24" y="282" width="356" height="26" />
+    <text x="36" y="297" letter-spacing="0.1em">.DATA</text>
+    <text x="36" y="304" class="d-muted" font-size="5.8">initialised globals</text>
+
+    <rect class="d-box" x="24" y="316" width="356" height="26" />
+    <text x="36" y="331" letter-spacing="0.1em">.RODATA</text>
+    <text x="36" y="338" class="d-muted" font-size="5.8">constants, jump tables</text>
+
+    <rect class="d-box-accent" x="24" y="350" width="356" height="38" />
+    <text x="36" y="366" letter-spacing="0.1em" class="d-accent">.TEXT</text>
+    <text x="36" y="378" class="d-muted" font-size="5.8">the instructions the processor will fetch</text>
+  </g>
+
+  <text x="24" y="410" class="d-muted" font-size="6" letter-spacing="0.05em">
+    Schematic. Exact layout depends on the kernel, architecture, loader and runtime.
+  </text>
+
+  <line class="d-line" x1="430" y1="56" x2="430" y2="442" />
+
+  <!-- B. Lifecycle -->
+  <text x="462" y="30" class="d-accent" font-size="7" letter-spacing="0.14em">B / INVOCATION TO EXIT</text>
+
+  <line class="d-line" x1="474" y1="60" x2="474" y2="408" />
+
+  <g>
+    <rect class="d-node" x="470.5" y="62" width="7" height="7" />
+    <text x="490" y="64" font-size="7" letter-spacing="0.1em">SHELL</text>
+    <text x="490" y="76" class="d-muted" font-size="6.2">A program, already running, reads your command.</text>
+
+    <rect class="d-node-accent" x="470.5" y="110" width="7" height="7" />
+    <text x="490" y="112" font-size="7" letter-spacing="0.1em" class="d-accent">FORK + EXECVE</text>
+    <text x="490" y="124" class="d-muted" font-size="6.2">A new process is created; an executable image is requested.</text>
+
+    <rect class="d-node" x="470.5" y="158" width="7" height="7" />
+    <text x="490" y="160" font-size="7" letter-spacing="0.1em">KERNEL LOADER</text>
+    <text x="490" y="172" class="d-muted" font-size="6.2">Headers are checked; segments are mapped into the address space.</text>
+
+    <rect class="d-node" x="470.5" y="206" width="7" height="7" />
+    <text x="490" y="208" font-size="7" letter-spacing="0.1em">DYNAMIC LINKER</text>
+    <text x="490" y="220" class="d-muted" font-size="6.2">Shared objects are located, loaded and relocated.</text>
+
+    <rect class="d-node" x="470.5" y="254" width="7" height="7" />
+    <text x="490" y="256" font-size="7" letter-spacing="0.1em">_START</text>
+    <text x="490" y="268" class="d-muted" font-size="6.2">The runtime initialises, then transfers control to main.</text>
+
+    <rect class="d-node" x="470.5" y="302" width="7" height="7" />
+    <text x="490" y="304" font-size="7" letter-spacing="0.1em">MAIN</text>
+    <text x="490" y="316" class="d-muted" font-size="6.2">Your code runs on a thread the scheduler can interrupt.</text>
+
+    <rect class="d-node" x="470.5" y="350" width="7" height="7" />
+    <text x="490" y="352" font-size="7" letter-spacing="0.1em">EXIT</text>
+    <text x="490" y="364" class="d-muted" font-size="6.2">Descriptors close; the parent collects the exit status.</text>
+  </g>
+
+  <text x="462" y="442" class="d-muted" font-size="6.5" letter-spacing="0.02em">
+    The processor never sees a filename — only mapped pages and an instruction pointer.
+  </text>
+</svg>

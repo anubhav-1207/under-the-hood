@@ -1,0 +1,49 @@
+---
+import type { Article } from "../lib/content";
+import {
+  articleNumber,
+  articleTopics,
+  formatDate,
+  isoDate,
+  readingTime,
+} from "../lib/content";
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+const topics = articleTopics(article);
+---
+
+<dl class="article-meta" aria-label="Article metadata">
+  <div class="article-meta__row">
+    <dt>Filed under</dt>
+    <dd>
+      {
+        topics.map((topic, index) => (
+          <>
+            {index > 0 && <span class="article-meta__sep">, </span>}
+            <a href={`/topics/${topic.slug}`}>{topic.name}</a>
+          </>
+        ))
+      }
+    </dd>
+  </div>
+  <div class="article-meta__row">
+    <dt>Published</dt>
+    <dd>
+      <time datetime={isoDate(article.data.publishedAt)}>
+        {formatDate(article.data.publishedAt)}
+      </time>
+    </dd>
+  </div>
+  <div class="article-meta__row">
+    <dt>Reading time</dt>
+    <dd>{readingTime(article.body)} minutes</dd>
+  </div>
+  <div class="article-meta__row">
+    <dt>Essay</dt>
+    <dd>No. {articleNumber(article)}</dd>
+  </div>
+</dl>
