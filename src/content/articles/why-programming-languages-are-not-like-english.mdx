@@ -1,0 +1,53 @@
+---
+title: "Why Programming Languages Aren't Like English?"
+description: "At some point in our life we all must have thought why we need to write code in strict syntax and not plain english. Well, it is not the computer's limitation, but actually in the english language, kinda."
+publishedAt: 2026-12-22
+author: "Anubhav G."
+---
+
+### Why Are We Talking About English & Not German?
+You might think why English, do I love it? Well maybe, but the better answer is that english is widely used everywhere. So, if I had to choose a language to teach to the grains of sand and silicon, english would be it. Moreover, all programming languages follow keywords from english already.
+
+### The Utopian World 
+When we all were just learning the power programming languages hand us, we all must have faced issues regarding the language we were using, such as errors, difficult syntax, concepts, etc. So, naturally, we started cursing the compiler devs about why they made the language so hard. 
+
+### English is Harder
+This might shock you but programming languages are not hard, english is, well technically. We all have been speaking english since we were born, that made us comfortable to English while in reality it can be far more confusing. Let's take the classic example, tell yourself the meaning of these two sentences:
+
+1. Let's eat grandma.
+2. Let's eat, grandma.
+
+Maybe something clicked into your mind, let me put a light on it. When we misplaced the comma, the sentence wasn't wrong, well atleast grammatically speaking, but instead it changed the whole interpretation of the sentence, something completely different from what we meant. Now, maybe you have a better idea. In short, ambiguity is the cause.
+
+### The Computational Limitation
+The reason behind the ambiguity is that English is just too vast, a lot of it is really unnecessary in terms of programming and computers. A computer does not need verbs, nouns, etc. They have no idea what your brain meant, and they cannot think. So, you need to be really specific, one small error and the whole program should ideally crash. This is the limitation, since they do not have brains. This means that we have to really correct everytime, which is practically impossible.
+
+Think of them as highly skilled labourers who cannot understand what you say and take things way too literally.
+
+Writing a language translator for English langauge would mean huge and huge amounts of labour, time, and most importantly, it is very error prone. On top of that, it is not worth it, nobody in America will ever learn such a huge language and its dialects just to understand the code someone wrote in the UK. 
+
+It would take millions and millions of rules, which all must be written by the developer. More importantly , it is also not possible to think of all the possible ways to write a sentence. Even translator softwares make mistakes translating English into other languages, let alone converting it into binary.
+
+### The Solution 
+So, if we cannot be correct everytime, what do we do? Now the primary reason we were wrong in the beginning was because it was really difficult to interpret the calculations in 0s and 1s, so we make tools that add abstractions, meaning tools that convert the human readable code into 1s and 0s, and point out our mistakes. Now, how do we teach the tool what is correct? We make strict unambiguous syntax, which is what we call the syntax of a programming language. In English, we call it the grammar.
+
+##### Defining the grammar
+To define the grammar of a language we take into consideration its functionality and domain, such as dynamic or static typing, general purpose languages like C, C++, or domain-specific languages (DSL) like SQL (Structured Query Language). We take into consideration both its syntax and semantics, although the grammar primarily deals with the semantics. 
+
+Now, I could go on and on into the deeper parts about how a compiler converts the code into 0s and 1s but I think it is not the primary topic here. I will write about them in my future blogs and by the time you'll be reading this, chances I have already written that.
+
+Back to the syntax, we need to be very very specific about it, such as what tokens are expected after which, when should a new scope be started and what is a valid statement. For example:
+```py
+name = 123
+```
+is completely valid in python whereas,
+```py 
+name ? 123
+```
+raises an error, it is because the compiler does not expect a '?' after a variable name in any circumstances in an assignment statement. This is a small part of what the parser in a compiler does. 
+
+### The Benefits of Being Explicit
+Now we mentioned above that even a minor change in syntax immediately causes the program to panic and exit, while exiting, it also gives useful information about the issue, such as the line number of the error, the exact error, and many more. Hence, it helps in debugging. It also helps avoid confusion as the example stated at the beginning about having a nice time with grandma. It makes developer's lives easier as they no longer have to think like a pre-historic homo-sapien in base 2 (binary).
+
+### Conclusion
+English is not a programming language because first of all, it is not worth the efforts, and then it is also not possible to write a translator for it. 
