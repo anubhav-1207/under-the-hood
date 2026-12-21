@@ -1,0 +1,83 @@
+---
+title: "Perl Executes Code During Compilation"
+description: "Most programming languages compile the code first then execute it, but Perl has specific blocks that allow it to execute a block while compilation"
+publishedAt: 2026-12-21
+author: "Anubhav G."
+---
+
+## Why This Idea Feels Foreign?
+The idea of execution during compilation might seem foreign, maybe a bit misleading and wrong. But let me clarify this, it still compiles the code it executes during compiling. Maybe it made things further complex but it's correct.
+
+In our traditional "Compiler Theory" lectures, we have been taught first, the source code is turned into tokens, then parsed into trees, then it diverges into various other methods, but most include turning it into some form of IR that targets the machine architecture it's made for, the lectures weren't wrong but Perl is just a different engineering masterpiece. 
+
+### The `BEGIN` Block of Perl
+Now, consider this example of Perl code:
+```perl
+print "Before\n";
+BEGIN {
+    print "Inside BEGIN\n";
+}
+print "After\n";
+```
+Conventionally it should output:
+```
+Before
+Inside BEGIN
+After
+```
+But, here's what the BEGIN block causes:
+```
+Inside BEGIN
+Before
+After
+```
+This happens because BEGIN blocks execute immediately when they are compiled, rather than waiting for normal program execution.
+
+So, here's what the compilation pipeline looks like: 
+1. It compiles the first `print` and moves forward
+2. It spots a `BEGIN` block so it knows it has to compile and execute it
+3. It compiles until the block is complete then executes the program
+4. It compiles the second `print` now
+
+Once compilation finishes, Perl begins normal execution, executing the two print statements outside the BEGIN block.
+
+### The `USE` Statement 
+Consider the statement `use strict`. It is far from being just an ordinary function call, instead it evaluates to:
+```perl
+BEGIN {
+    require strict;
+    strict->import();
+}
+```
+Which is then immediately compiled and executed, then and only then it moves forward with the rest of the program.
+
+### How This Changes Behaviour of Program
+Now, when we do something like `use strict` in Perl, it can actually change how the code behaves. For example, the below code will work flawlessly,
+```perl
+use strict;
+use warnings;
+
+my $x = 10;
+
+print $x;
+```
+But as soon as we write something like,
+```perl
+use strict;
+$x = 10;
+```
+it raises an error instantly, because the variable `x` has not been declared yet. Think of it as flipping switches on a board to transform the compiler into different modes, that behave differently, obviously. 
+
+But this can potentially make the code a little unpredictable, okay not a little, maybe a lot more than little. This means code can be prone to errors which is essentially a bad thing, you must think but the thing is the pros are worth the little careful programming.
+
+### Why Perl Does Not Avoid It?
+You might wonder not just avoid unpredictable behaviour in a language, but here are the superpowers it provides us:
+1. **Compile time configuration:** You can alter behaviour of the language in a lexical scope.
+2. **Compile time constants:** You can calculate and establish a constant during compilation.
+3. **Compile time code generations:** You can generate subroutines during compilation.
+4. **Source code transformation:** Modules can change the source text before it is parsed.
+
+*These capabilities are useful, but they make compilation considerably more complicated.*
+
+### Conclusion
+It can be incredibly painful to write a compiler like this but the amount of control and benefits it gives is often worth it. Perl is a really interesting language, especially if you are studying compiler theory and design. Compile-time execution sure is a new concept for most programmers but it can be a really powerful tool once mastered.
