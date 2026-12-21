@@ -152,6 +152,8 @@ a {
 .site-header .shell {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   height: var(--header-h);
 }
 
@@ -174,6 +176,32 @@ a {
 .wordmark:hover {
   color: var(--lime-ink);
   transition: color var(--dur) var(--ease);
+}
+
+.header-links {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-right: -0.6rem;
+}
+
+.icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--ink-2);
+  transition: color var(--dur) var(--ease);
+}
+
+.icon-link:hover {
+  color: var(--lime);
+}
+
+.icon-link svg {
+  width: 1.15rem;
+  height: 1.15rem;
 }
 
 /* --- Post list ----------------------------------------------------------- */

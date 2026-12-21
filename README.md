@@ -31,7 +31,7 @@ public/
 └── robots.txt
 src/
 ├── components/
-│   ├── Header.astro      # The wordmark
+│   ├── Header.astro      # The wordmark and contact icons
 │   ├── ArticleRow.astro  # One row in the post list
 │   └── PullQuote.astro   # Optional pull quote for essays
 ├── content/articles/     # Essays as MDX; the filename is the URL slug
@@ -45,7 +45,7 @@ src/
 │   └── 404.astro
 ├── scripts/ui.ts         # Code block labels and copy button
 ├── styles/global.css     # The whole stylesheet
-├── config.ts             # Site name, description and URL
+├── config.ts             # Site name, description, URL and contact links
 └── content.config.ts     # MDX frontmatter schema (Zod)
 ```
 
