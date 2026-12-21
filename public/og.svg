@@ -1,35 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Under the Hood — Look beyond the surface.">
-  <rect width="1200" height="630" fill="#f7f6f1"/>
+  <rect width="1200" height="630" fill="#111310"/>
 
-  <g font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" letter-spacing="3.2" fill="#686b62">
+  <g font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="16" letter-spacing="3.2" fill="#92978b">
     <text x="72" y="74">INDEPENDENT PUBLICATION</text>
     <text x="1128" y="74" text-anchor="end">EST. 2024</text>
   </g>
 
-  <g font-family="'Instrument Serif', Georgia, 'DejaVu Serif', serif" font-size="196" fill="#171815">
-    <text x="68" y="262" textLength="770" lengthAdjust="spacingAndGlyphs">UNDER THE</text>
-    <text x="68" y="446" textLength="560" lengthAdjust="spacingAndGlyphs">HOOD</text>
+  <g font-family="'Inter', 'DejaVu Sans', sans-serif" font-weight="700" font-size="172" letter-spacing="-5" fill="#eceee7">
+    <text x="66" y="252" textLength="800" lengthAdjust="spacingAndGlyphs">UNDER THE</text>
+    <text x="66" y="432" textLength="530" lengthAdjust="spacingAndGlyphs">HOOD</text>
   </g>
-  <rect x="646" y="406" width="36" height="36" fill="#c8f04a" stroke="#9cc22b" stroke-width="2"/>
+  <rect x="622" y="398" width="34" height="34" fill="#ccf451"/>
 
   <!-- A small grid of switches, one column on. -->
   <g transform="translate(930 142)">
-    <g fill="none" stroke="#b7b4a7" stroke-width="2">
+    <g fill="none" stroke="#454b41" stroke-width="2">
       <rect x="0" y="0" width="32" height="32"/><rect x="50" y="0" width="32" height="32"/><rect x="100" y="0" width="32" height="32"/>
       <rect x="0" y="50" width="32" height="32"/><rect x="50" y="50" width="32" height="32"/><rect x="100" y="50" width="32" height="32"/>
       <rect x="0" y="100" width="32" height="32"/><rect x="50" y="100" width="32" height="32"/><rect x="100" y="100" width="32" height="32"/>
       <rect x="0" y="150" width="32" height="32"/><rect x="50" y="150" width="32" height="32"/><rect x="100" y="150" width="32" height="32"/>
     </g>
-    <rect x="150" y="0" width="32" height="32" fill="#c8f04a"/>
-    <rect x="150" y="50" width="32" height="32" fill="#c8f04a"/>
-    <rect x="150" y="100" width="32" height="32" fill="#c8f04a"/>
-    <rect x="150" y="150" width="32" height="32" fill="#c8f04a"/>
+    <rect x="150" y="0" width="32" height="32" fill="#ccf451"/>
+    <rect x="150" y="50" width="32" height="32" fill="#ccf451"/>
+    <rect x="150" y="100" width="32" height="32" fill="#ccf451"/>
+    <rect x="150" y="150" width="32" height="32" fill="#ccf451"/>
   </g>
 
-  <text x="72" y="522" font-family="'Instrument Serif', Georgia, 'DejaVu Serif', serif" font-style="italic" font-size="38" fill="#50534b">Look beyond the surface. Understand what makes things work.</text>
+  <text x="70" y="518" font-family="'Inter', 'DejaVu Sans', sans-serif" font-weight="500" font-size="26" letter-spacing="-0.3" fill="#b4b8ad">Look beyond the surface. Understand what makes things work.</text>
 
-  <rect x="0" y="560" width="1200" height="70" fill="#141612"/>
-  <g font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" letter-spacing="2.8" fill="#eef0e8">
+  <rect x="0" y="560" width="1200" height="70" fill="#191c18"/>
+  <rect x="0" y="560" width="1200" height="1" fill="#292d26"/>
+  <g font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" font-size="14" letter-spacing="2.8" fill="#92978b">
     <text x="72" y="601">IDEAS, TECHNOLOGY, SCIENCE &amp; BEYOND</text>
     <text x="1128" y="601" text-anchor="end" fill="#ccf451">UNDERTHEHOOD.DEV</text>
   </g>

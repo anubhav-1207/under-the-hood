@@ -91,10 +91,10 @@ content away from the edges.
 
 ## Design notes
 
-- Off-white paper (`#f7f6f1`), graphite ink (`#171815`) and a single electric-lime accent.
-- Fonts are self-hosted through Fontsource: **Instrument Serif** (display),
-  **Inter** (text) and **JetBrains Mono** (metadata and code).
+- Graphite paper (`#111310`), off-white ink (`#eceee7`) and a single electric-lime accent.
+- Fonts are self-hosted through Fontsource: **Inter** for everything, with
+  **JetBrains Mono** for metadata and code.
 - Flat surfaces, hairline rules, no gradients, no animation beyond short state transitions.
-- Light theme only. All content and navigation work without JavaScript; the
+- Dark theme only. All content and navigation work without JavaScript; the
   code block chrome is an enhancement.
 - `public/og.jpg` is the social share image; its source is `public/og.svg`.

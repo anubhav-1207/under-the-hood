@@ -4,26 +4,26 @@
    ========================================================================== */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-sans: "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --paper: #f7f6f1;
-  --paper-2: #efede6;
-  --ink: #171815;
-  --ink-2: #50534b;
-  --ink-3: #686b62;
-  --rule: #d9d6cb;
-  --rule-strong: #b7b4a7;
-  --lime: #c8f04a;
-  --lime-line: #9cc22b;
-  --lime-ink: #435a08;
-  --selection: #d9f58d;
-  --code-bg: #151713;
+  --paper: #111310;
+  --paper-2: #191c18;
+  --ink: #eceee7;
+  --ink-2: #b4b8ad;
+  --ink-3: #92978b;
+  --rule: #292d26;
+  --rule-strong: #454b41;
+  --lime: #ccf451;
+  --lime-line: #ccf451;
+  --lime-ink: #d2f66a;
+  --selection: #3d4e17;
+  --code-bg: #0b0d0a;
   --code-ink: #e8eae2;
-  --code-muted: #969c8c;
+  --code-muted: #929887;
+  --focus: #d2f66a;
 
   --shell: 1120px;
   --pad-x: clamp(1.25rem, 4vw, 2.75rem);
@@ -71,10 +71,10 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.015em;
+  font-family: var(--font-sans);
+  font-weight: 640;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -93,7 +93,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
   border-radius: 1px;
 }
@@ -155,10 +155,10 @@ a {
 }
 
 .wordmark {
-  font-family: var(--font-serif);
-  font-size: 1.75rem;
+  font-size: 1.0625rem;
+  font-weight: 640;
   line-height: 1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -199,9 +199,10 @@ a {
 }
 
 .post-row__title {
-  font-size: clamp(1.65rem, 2.9vw, 2.35rem);
-  line-height: 1.06;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.15rem, 2.1vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .post-row__title a {
@@ -270,9 +271,10 @@ a {
 }
 
 .article-head h1 {
-  font-size: clamp(2.5rem, 5.6vw, 4.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.022em;
+  font-size: clamp(2rem, 4.6vw, 3.5rem);
+  font-weight: 640;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
 
 .article-deck {
@@ -360,8 +362,9 @@ a {
   margin: 1.8em 0 0.6em;
   padding-top: 1.05em;
   border-top: 1px solid var(--rule);
-  font-size: clamp(2rem, 3.4vw, 2.7rem);
-  line-height: 1.04;
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  font-weight: 620;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
@@ -419,11 +422,11 @@ a {
   margin: 1.9em 0;
   padding: 0.15em 0 0.15em 1.45rem;
   border-left: 2px solid var(--lime-line);
-  font-family: var(--font-serif);
-  font-size: clamp(1.6rem, 2.8vw, 2.1rem);
-  font-style: italic;
-  line-height: 1.2;
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
+  font-weight: 500;
+  line-height: 1.45;
   letter-spacing: -0.01em;
+  color: var(--ink-2);
 }
 
 .prose blockquote p {
@@ -543,11 +546,10 @@ a {
   margin: 0;
   padding: 0;
   border: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
-  font-style: italic;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -668,7 +670,7 @@ a {
 
 .not-found h1 {
   margin-top: 0.75rem;
-  font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+  font-size: clamp(2rem, 5vw, 3.5rem);
 }
 
 .not-found p:last-child {
