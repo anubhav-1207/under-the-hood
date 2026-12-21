@@ -1,0 +1,50 @@
+---
+title: "The Average Is a Story We Tell"
+description: "Averages are comfortable, quotable and often quietly wrong. What happens when institutions, algorithms and our own habits mistake the middle of a distribution for the whole world."
+publishedAt: 2026-11-09
+author: "Mira Halvorsen"
+authorRole: "Editor-at-large"
+topic: "technology"
+tags: ["Metrics", "Statistics", "Management", "Algorithms"]
+---
+
+In the early 1950s, the United States Air Force confronted an uncomfortable fact about its cockpits. Pilots were struggling to reach the controls, and the problem was not that they were too small or too large. It was that they were not average.
+
+The story is usually told as a parable about design. Researchers measured hundreds of airmen and found that almost no one was close to the average across all ten body dimensions that mattered for a cockpit. The "average pilot" the cockpit had been designed for did not exist. The fix was adjustable seats, not a more accurately average pilot.
+
+The same mistake is made every day, in less dramatic places. A dashboard reports the average response time. A manager talks about the average user. A policy is evaluated on average wages. The number is real, and it is almost always answering a question nobody quite asked.
+
+## The mean is a decision
+
+An average compresses a distribution into one point. That is its usefulness and its danger. "The average household income rose" can be true while most households saw no increase, if the gains went mostly to those already at the top. "Average latency is 120 milliseconds" is a perfectly accurate statement about a service in which one in twenty requests waits two seconds.
+
+Statisticians distinguish mean, median and mode for good reason. The mean responds to extremes; the median tells you what a typical case looks like; the mode tells you what is most common. When a distribution is symmetric and well-behaved, they cluster together and the choice hardly matters. When it is not — income, city sizes, website traffic, queueing delays, the number of times a word appears in a book — the choice matters enormously.
+
+Latency is a particularly clean example. Technicians usually report percentiles: the median, the 95th, the 99th. If you are running a service, the median tells you how most requests feel. The 99th percentile tells you how the worst-served hundredth of your users feel, which is often the group whose experience you most need to understand. A team that optimises only the average will happily make the typical request a little faster while making the worst ones much worse, because those cases barely move the mean.
+
+## When the tail runs the business
+
+Some systems are dominated by their extremes. In a queuing system that is close to capacity, waiting times do not rise gradually; they explode. A road that carries 90 per cent of its capacity most of the day can be jammed solid for an hour every evening. An insurance market can be profitable for decades and then be wiped out by a single storm season.
+
+The average is not wrong in these cases. It is simply measuring the wrong thing. The question that matters is not "what happens on a normal day?" but "what happens on the day the distribution's tail arrives?" That question cannot be answered with a single number. It requires looking at the shape of the distribution: how heavy the tail is, how correlated its risks are, how quickly the system recovers.
+
+<aside class="note">
+  <p class="note__label">A useful habit</p>
+  <p>Whenever you see an average, ask three questions: the average of what, over what period, and with what left out? Most misleading statistics are not fabricated. They are just answering a narrower question than the reader assumes.</p>
+</aside>
+
+## Goodhart's law is not a law
+
+In 1975 the economist Charles Goodhart observed that when a measure becomes a target, it tends to stop being a good measure. The usual paraphrase — "when a measure becomes a target, it ceases to be a good measure" — is often treated as a law of nature. It is better read as a warning about feedback.
+
+Any metric used to reward or punish people becomes part of the system it measures. If a hospital is judged on waiting times, some waiting will move to where it is not counted. If a school is ranked by test scores, teaching will bend toward the test. If a social platform is optimised for time on site, it will discover that outrage holds attention. The problem is not that the metric was false. It is that the metric was a proxy for something larger, and once it became the goal, the proxy took over.
+
+The alternative is not to abandon measurement, which would be its own kind of blindness. It is to use several measures, to keep some of them unrewarded, to talk to the people closest to the work, and to remember that a number is a map, not the place.
+
+## What to measure instead
+
+None of this is an argument against averages. They are among the most powerful tools we have for making sense of a messy world. The point is that an average is a summary, and a summary is only as good as the story it is asked to tell.
+
+A more honest dashboard might include a median, a ninetieth percentile, a number describing how spread out things are, and a sentence about who is being left out. It might report the worst day of the month alongside the typical one. It might ask whether the people behind the numbers would recognise their own experience in them.
+
+The Air Force eventually stopped looking for the average pilot. The engineers concluded that if you design a cockpit for the average person, you have designed it for no one. It is a good sentence to keep near any dashboard: an average is not a person, and a distribution is not a story until someone says what it means.

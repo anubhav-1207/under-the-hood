@@ -1,0 +1,56 @@
+---
+title: "The Case for Boring Tools"
+description: "Novelty is exciting to adopt and expensive to keep. The most durable technology is often the least dramatic — and choosing it is a form of design, not a failure of imagination."
+publishedAt: 2026-10-01
+author: "Tomas Lindqvist"
+authorRole: "Contributing editor, engineering"
+topic: "technology"
+tags: ["Tools", "Reliability", "Maintenance", "Software"]
+---
+
+There is a particular kind of person who gets excited about a new database. I count myself among them. A new query engine, a new storage model, a new way of thinking about consistency — the attraction is real, and it is not only vanity. New tools sometimes solve real problems that old ones handle badly.
+
+But working around software for long enough teaches a different lesson. The technologies that quietly run the world are rarely the ones that generate the most excitement. They are the ones that stopped being exciting a long time ago and simply kept working.
+
+## Novelty has a carrying cost
+
+When you adopt a new tool, you receive more than the software. You receive a set of unknowns, and you will keep paying for them. Every new component must be learned, deployed, monitored, patched, debugged and eventually replaced. It must be understood by the next person who joins the team. Its failure modes must be discovered, usually at inconvenient moments.
+
+Old tools have already paid most of that bill. Their bugs are catalogued. Their strange behaviours are documented in forum posts stretching back a decade. There are people who know them well, and the chances are good that whatever problem you are facing has been faced before.
+
+This is why the total cost of a tool is almost never its licence fee or its benchmark score. It is the ongoing cost of keeping the thing alive in your particular world.
+
+## What boring actually means
+
+"Boring" is not a synonym for old, or slow, or ugly. Some very new tools are boring in the way that matters. A static HTML file is boring. Plain text is boring. A relational database with twenty years of production use behind it is, for most purposes, boring. So is a boring payment provider, a boring authentication system and a boring scheduling library.
+
+The properties that make a tool boring are fairly consistent. It does one thing predictably. Its behaviour is well understood by people other than its author. It fails in ways you can anticipate, and usually in ways you can recover from. It does not change its mind every few months. If you need to leave, you can get your data and your workflows out.
+
+Boring tools are a kind of insurance. They do not make your product exciting. They make it dependable, which is what most people actually want from the things they rely on.
+
+## The innovation budget
+
+Every organisation has a limited appetite for novelty, whether or not it admits it. Time spent experimenting with a new infrastructure component is time not spent on the problem the organisation exists to solve. Attention spent debugging an unfamiliar runtime is attention not spent on customers.
+
+The most effective teams I have seen treat novelty as a budget. They spend it where it creates a difference that matters — in the product itself, in performance no one else can match, in a domain where the old tools genuinely fail. Everywhere else, they choose the option that will be least interesting in three years.
+
+This is not conservatism for its own sake. It is a recognition that "we used the new thing" is not a feature, while "it has never lost a transaction" or "we can hire someone who already knows it" very much is.
+
+<aside class="note">
+  <p class="note__label">A question worth asking</p>
+  <p>If this tool became two people's full-time job to maintain, would that be a good use of two people? The answer tells you whether you are solving your problem or adopting someone else's.</p>
+</aside>
+
+## Boring is not the same as stale
+
+The case for boring tools is often misunderstood as a defence of the status quo. But "we have always done it this way" is not an argument for a tool's quality. A tool can be old and fragile, documented only in the memories of people who have left. Staleness is about lack of care; boredom is about familiarity.
+
+The test is not age. It is understanding. Do we know how this tool fails? Do we know what it costs? Could we replace it if we had to? If the answers are no, we are not relying on a boring tool. We are relying on a mystery that happens to be old.
+
+## Choose the least interesting thing that works
+
+There is a design principle buried here, and it applies far beyond software. The writer and programmer Ward Cunningham once said that the simplest thing that could possibly work is often the hardest thing to find. A related rule is easier to apply: when several options could work, choose the least interesting one that does.
+
+It leaves more room for the interesting parts. The novelist does not need an exotic word processor. The researcher does not need a novel way to store a CSV file. The team building a service that helps people find a home does not need its own distributed consensus protocol.
+
+Save the excitement for the work. The tools can be boring. That is usually how you know they are good.

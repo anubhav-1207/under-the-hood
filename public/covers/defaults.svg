@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Abstract editorial plate: a grid of squares, one column switched on in lime.">
+  <rect width="1200" height="800" fill="#121411"/>
+  <g stroke="#20241d" stroke-width="1">
+    <path d="M100 0V800M200 0V800M300 0V800M400 0V800M500 0V800M600 0V800M700 0V800M800 0V800M900 0V800M1000 0V800M1100 0V800"/>
+    <path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M0 600H1200M0 700H1200"/>
+  </g>
+
+  <g font-family="'Courier New', Courier, monospace" font-size="17" letter-spacing="3.4" fill="#b5baac">
+    <text x="70" y="66">UNDER THE HOOD / PLATE 01</text>
+    <text x="1130" y="66" text-anchor="end">IDEAS &amp; OBSERVATIONS</text>
+  </g>
+
+  <!-- Seven columns of switches; the fifth is on. -->
+  <g transform="translate(361 160)">
+    <g fill="none" stroke="#5b6153" stroke-width="2">
+      <rect x="0" y="0" width="46" height="46"/><rect x="0" y="72" width="46" height="46"/><rect x="0" y="144" width="46" height="46"/><rect x="0" y="216" width="46" height="46"/>
+      <rect x="72" y="0" width="46" height="46"/><rect x="72" y="72" width="46" height="46"/><rect x="72" y="144" width="46" height="46"/><rect x="72" y="216" width="46" height="46"/>
+      <rect x="144" y="0" width="46" height="46"/><rect x="144" y="72" width="46" height="46"/><rect x="144" y="144" width="46" height="46"/><rect x="144" y="216" width="46" height="46"/>
+      <rect x="216" y="0" width="46" height="46"/><rect x="216" y="72" width="46" height="46"/><rect x="216" y="144" width="46" height="46"/><rect x="216" y="216" width="46" height="46"/>
+      <rect x="360" y="0" width="46" height="46"/><rect x="360" y="72" width="46" height="46"/><rect x="360" y="144" width="46" height="46"/><rect x="360" y="216" width="46" height="46"/>
+      <rect x="432" y="0" width="46" height="46"/><rect x="432" y="72" width="46" height="46"/><rect x="432" y="144" width="46" height="46"/><rect x="432" y="216" width="46" height="46"/>
+    </g>
+    <rect x="288" y="0" width="46" height="46" fill="#ccf451"/>
+    <rect x="288" y="72" width="46" height="46" fill="#ccf451"/>
+    <rect x="288" y="144" width="46" height="46" fill="#ccf451"/>
+    <rect x="288" y="216" width="46" height="46" fill="#ccf451"/>
+    <g stroke="#ccf451" stroke-width="2" fill="none">
+      <rect x="214" y="70" width="50" height="50"/>
+    </g>
+    <g font-family="'Courier New', Courier, monospace" font-size="15" letter-spacing="3">
+      <text x="0" y="304" fill="#ccf451">DEFAULT = ON</text>
+      <text x="478" y="304" fill="#b5baac" text-anchor="end">CHANGE = ?</text>
+    </g>
+  </g>
+
+  <path d="M70 560H1130" stroke="#2c3028" stroke-width="1"/>
+
+  <g font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="56" fill="#eef0e8">
+    <text x="68" y="644">The Quiet Tyranny</text>
+    <text x="68" y="712">of Defaults</text>
+  </g>
+
+  <text x="1130" y="716" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="150" fill="none" stroke="#3c4237" stroke-width="2">01</text>
+</svg>

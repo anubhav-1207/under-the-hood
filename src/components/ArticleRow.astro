@@ -10,32 +10,75 @@ import {
 
 interface Props {
   article: Article;
+  index?: number;
   compact?: boolean;
-  showDescription?: boolean;
+  showExcerpt?: boolean;
+  showThumb?: boolean;
 }
 
-const { article, compact = false, showDescription = true } = Astro.props;
+const {
+  article,
+  index,
+  compact = false,
+  showExcerpt = true,
+  showThumb = true,
+} = Astro.props;
+
 const topic = primaryTopic(article);
 const href = articleHref(article);
+const thumb = showThumb ? article.data.image : undefined;
+const hasThumb = !compact && Boolean(thumb);
 ---
 
-<li class:list={["article-row", compact && "article-row--compact"]}>
+<li
+  class:list={[
+    "article-row",
+    hasThumb && "article-row--media",
+    compact && "article-row--compact",
+  ]}
+  data-topic={topic.slug}
+>
+  {
+    !compact && (
+      <span class="article-row__index" aria-hidden="true">
+        {index ? String(index).padStart(2, "0") : ""}
+      </span>
+    )
+  }
+
+  {
+    hasThumb && (
+      <a class="article-row__thumb" href={href} tabindex="-1" aria-hidden="true">
+        <img
+          src={thumb}
+          alt=""
+          width="1200"
+          height="800"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+    )
+  }
+
   <div class="article-row__body">
     <p class="article-row__cat">{topic.name}</p>
     <h3 class="article-row__title">
       <a href={href}>{article.data.title}</a>
     </h3>
     {
-      showDescription && !compact && (
-        <p class="article-row__desc">{article.data.description}</p>
+      showExcerpt && !compact && (
+        <p class="article-row__excerpt">{article.data.description}</p>
       )
     }
   </div>
+
   <div class="article-row__meta">
     <time datetime={isoDate(article.data.publishedAt)}>
       {formatDateShort(article.data.publishedAt)}
     </time>
     <span>{readingLabel(article.body)}</span>
   </div>
-  <span class="article-row__arrow" aria-hidden="true">→</span>
+
+  {!compact && <span class="article-row__arrow" aria-hidden="true">→</span>}
 </li>

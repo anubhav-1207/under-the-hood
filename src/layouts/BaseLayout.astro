@@ -1,9 +1,8 @@
 ---
-import "@fontsource-variable/newsreader";
-import "@fontsource-variable/newsreader/wght-italic.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource-variable/inter";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource-variable/jetbrains-mono";
 
 import "../styles/tokens.css";
 import "../styles/typography.css";
@@ -34,7 +33,7 @@ const {
 
 const pageTitle =
   title === SITE.name
-    ? `${SITE.name} — ${SITE.subtitle}`
+    ? `${SITE.wordmark} — Ideas, technology, science & beyond`
     : `${title} — ${SITE.name}`;
 
 const canonical = new URL(Astro.url.pathname, SITE.url);
@@ -82,7 +81,7 @@ const websiteSchema = {
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Under the Hood — notes on computing and engineering"
+      content="Under the Hood — an independent publication of ideas, technology, science and engineering"
     />
     <meta property="og:locale" content="en_GB" />
 
@@ -91,16 +90,8 @@ const websiteSchema = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
 
-    <meta
-      name="theme-color"
-      content="#ffffff"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#171b19"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#f7f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111310" media="(prefers-color-scheme: dark)" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
@@ -115,22 +106,15 @@ const websiteSchema = {
       (() => {
         try {
           const stored = localStorage.getItem("uth-theme");
-          const system = window.matchMedia("(prefers-color-scheme: dark)")
-            .matches
-            ? "dark"
-            : "light";
-          const theme = stored === "light" || stored === "dark" ? stored : system;
-          document.documentElement.dataset.theme = theme;
+          document.documentElement.dataset.theme =
+            stored === "dark" ? "dark" : "light";
         } catch {
           document.documentElement.dataset.theme = "light";
         }
       })();
     </script>
 
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(websiteSchema)}
-    />
+    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
 
     <slot name="head" />
   </head>

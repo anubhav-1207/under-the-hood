@@ -1,0 +1,64 @@
+---
+title: "The Long Journey of a Keystroke"
+description: "From the moment a key bottoms out to the moment a letter appears on screen, a single character passes through more layers than most of us can name. A travelogue through the machine."
+publishedAt: 2026-11-18
+author: "Kenji Watanabe"
+authorRole: "Contributing editor, computer science"
+topic: "computer-science"
+tags: ["Systems", "Operating Systems", "Input", "Latency"]
+image: "/covers/keystroke.svg"
+imageAlt: "Nested square outlines with a lime square at the centre, like layers of a system."
+imageCaption: "Five layers, one pulse, and a budget measured in milliseconds."
+---
+
+You press the letter *k*. The letter appears. Almost nothing about that sentence is simple.
+
+Between your fingertip and the pixel there are switches, interrupt controllers, kernel drivers, queues, event loops, frame buffers and a display refreshing itself dozens of times a second. Most of this machinery is invisible, and it is designed to stay that way. But tracing one keystroke through it is a good way to see how a modern computer actually spends its time.
+
+## The switch closes
+
+A typical keyboard does not have a dedicated wire for every key. It arranges its keys in a matrix of rows and columns, and a small microcontroller scans that matrix hundreds or thousands of times per second. When you press a key, it completes a circuit at one row-column intersection. The firmware works out which key that is, and — crucially — handles *debounce*.
+
+A mechanical switch does not close cleanly. Its metal contacts bounce against each other for a few milliseconds, producing a rapid stutter of on-off signals. Without debounce, a single press of *k* would look like several. Firmware solves this with a timer: after a change is detected, it waits a few milliseconds and checks again before accepting the press.
+
+The USB specification gives each device a polling interval, as often as every millisecond for a keyboard. Internal laptop keyboards may skip USB entirely, but the principle is the same. The result is that by the time the keypress leaves the keyboard, it has already acquired a small latency — perhaps several milliseconds — that no software will ever be able to subtract.
+
+## An interrupt, not a request
+
+From there, the report travels to the host controller and the message is delivered to the operating system. This is not the keyboard calling up a program and asking it to read. It is closer to a tap on the shoulder: the controller raises an interrupt, the processor pauses what it is doing, and the kernel's input driver runs to collect the report.
+
+The driver translates the keyboard's raw report into the operating system's own representation of an event — which key, pressed or released, with what modifiers. On a desktop system the event is then placed in a queue for whichever program has focus, or handled by the window system first so that shortcuts like copying and switching applications can be recognised. Each of these steps is a privilege boundary, a data structure and a scheduling decision.
+
+This is the part of the journey where operating-system design shows most clearly. In a system with a graphical display, the program you are typing into is rarely the only thing running. The kernel decides when the input goes to the window manager, when it goes to the focused application, and what happens to input addressed to a window that has become unresponsive. A frozen application should not freeze the keyboard. Keeping the keyboard responsive under load is a design requirement, and meeting it takes more machinery than the naive model suggests.
+
+## The event loop
+
+Inside your application, the keystroke usually arrives as an event placed in a queue. A loop running on the main thread takes events one at a time: mouse movements, timer callbacks, network responses — and key presses. When it reaches your key event, it calls the handler you registered, which appends *k* to a text field, recalculates the layout of the paragraph, and asks the system to repaint the affected region.
+
+That description hides the most important constraint: the loop is single-threaded. While your handler is running, no other event is processed. If some earlier callback spends two hundred milliseconds doing a slow calculation, your keystroke sits in the queue for two hundred milliseconds. No amount of optimisation elsewhere will make the letter appear before its turn in line.
+
+```js
+// A single thread takes events in order. Long work here delays every
+// keystroke queued behind it.
+textField.addEventListener("keydown", (event) => {
+  insert(event.key);
+  relayout();
+  requestAnimationFrame(paint);
+});
+```
+
+Most of what we call "interface jank" is this queue filling up. A keystroke does not feel slow because any one step is slow. It feels slow because too many steps are waiting in front of it.
+
+## The frame
+
+When the application asks for a repaint, the work does not necessarily go straight to the screen. The window system first composites the windows that are visible into a single image, often using the GPU. Then the display controller sends that image to the panel, which is itself refreshing — updating rows of pixels line by line.
+
+A panel running at 60 Hz presents a new image every 16.7 milliseconds. The compositor generally aims to hit those boundaries, syncing new frames to the display's rhythm to avoid tearing. The practical implication is that "instant" on screen is quantised. A keystroke that completes its journey in 3 milliseconds can still wait up to a frame interval before you see it. At 120 Hz the interval halves, which is part of why smoother displays feel more responsive even when individual operations take the same time.
+
+Add the steps together. A few milliseconds of debounce and polling. A fraction of a millisecond to take the interrupt and process the input event. Scheduling delay in the event queue. Layout and paint. Waiting for the next frame. On a healthy system the total is often under thirty milliseconds — fast enough that the eye reads it as direct cause and effect. Under load, it is not unusual for one of those queues to add a hundred milliseconds without any single component appearing to misbehave.
+
+## Why the trace is useful
+
+We tend to talk about computer performance in terms of processors, memory and benchmarks. A keystroke reminds us that responsiveness is a property of the whole path. The fastest processor in the world cannot rescue an event loop that is blocked, and a beautifully optimised application cannot make a display present a frame in less than a refresh interval.
+
+There is a broader lesson, too. Abstractions like "the application receives a character" are real and useful, and they hide exactly what makes the system work. Knowing that beneath them sit a bouncing contact, an interrupt handler, a queue and a beam of light being rewritten sixty times a second does not make the abstraction false. It makes it something better: a promise you can see the machinery keeping.

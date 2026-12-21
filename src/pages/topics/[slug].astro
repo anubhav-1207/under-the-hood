@@ -18,33 +18,32 @@ const { topic, count } = Astro.props;
 const articles = await getArticlesByTopic(topic.slug);
 ---
 
-<BaseLayout
-  title={topic.name}
-  description={topic.description}
->
+<BaseLayout title={topic.name} description={topic.description}>
   <header class="page-head">
-    <div class="shell">
-      <div class="grid">
+    <div class="shell page-head__grid">
+      <div>
+        <p class="eyebrow page-head__eyebrow">
+          Topic {topic.index} — {String(count).padStart(2, "0")}{" "}
+          {count === 1 ? "article" : "articles"}
+        </p>
         <h1 class="page-head__title">{topic.name}</h1>
-        <aside class="page-head__aside">
-          <p class="page-head__desc">{topic.description}</p>
-          <p class="page-head__meta mono-sm">
-            {String(count).padStart(2, "0")} essays filed
-          </p>
-        </aside>
+      </div>
+      <div class="page-head__aside">
+        <p class="page-head__desc">{topic.description}</p>
       </div>
     </div>
   </header>
 
-  <section class="section" aria-labelledby="topic-essays">
+  <section class="section section--flush section--inset" aria-labelledby="topic-articles">
     <div class="shell">
-      <div class="filter-bar" aria-label="Browse other disciplines">
-        <span class="filter-bar__label">Discipline</span>
-        <a href="/essays">All</a>
+      <div class="filters" aria-label="Browse other topics">
+        <span class="filters__label">Topic</span>
+        <a class="filter" href="/topics/">All</a>
         {
           TOPICS.map((entry) => (
             <a
-              href={`/topics/${entry.slug}`}
+              class="filter"
+              href={`/topics/${entry.slug}/`}
               aria-current={entry.slug === topic.slug ? "page" : undefined}
             >
               {entry.name}
@@ -53,11 +52,11 @@ const articles = await getArticlesByTopic(topic.slug);
         }
       </div>
 
-      <h2 class="sr-only" id="topic-essays">Essays in {topic.name}</h2>
+      <h2 class="sr-only" id="topic-articles">Articles in {topic.name}</h2>
       <ol class="article-list">
         {
-          articles.map((article) => (
-            <ArticleRow article={article} showDescription />
+          articles.map((article, index) => (
+            <ArticleRow article={article} index={index + 1} />
           ))
         }
       </ol>
@@ -67,23 +66,26 @@ const articles = await getArticlesByTopic(topic.slug);
   <section class="section" aria-labelledby="topic-questions">
     <div class="shell">
       <div class="section-head">
-        <h2 class="section-head__title" id="topic-questions">
-          Open questions
-        </h2>
+        <div class="section-head__group">
+          <p class="eyebrow">Open questions</p>
+          <h2 class="section-head__title" id="topic-questions">
+            What we keep asking
+          </h2>
+        </div>
+        <p class="section-head__desc">
+          Questions like these sit behind the articles. They are not claims,
+          and they rarely have a single correct answer.
+        </p>
       </div>
 
-      <ol class="open-questions">
+      <ol class="questions">
         {
           topic.questions.map((question, index) => (
-            <li>
-              <span class="num">{String(index + 1).padStart(2, "0")}</span>
-              <div>
-                <h3>{question}</h3>
-                <p>
-                  Questions like these sit behind the essays. They are not
-                  claims, and they do not have a single correct answer.
-                </p>
-              </div>
+            <li class="question">
+              <span class="question__num" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span class="question__text">{question}</span>
             </li>
           ))
         }

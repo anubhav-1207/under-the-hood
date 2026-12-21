@@ -1,0 +1,60 @@
+---
+title: "Learning to See in Probability"
+description: "A test is 95 per cent accurate and you test positive. What are the odds you actually have the condition? The honest answer is lower than most of us expect — and the reason says a lot about how we think."
+publishedAt: 2026-10-14
+author: "Priya Nair"
+authorRole: "Science editor"
+topic: "science"
+tags: ["Probability", "Bayes", "Uncertainty", "Reasoning"]
+---
+
+Imagine a disease that affects one person in a hundred. A new test is very good: it correctly identifies 95 per cent of people who have the disease, and it produces a false positive for 5 per cent of people who do not. You take the test. It comes back positive. What is the chance that you have the disease?
+
+Most people — including, in one well-known study, most physicians and medical students — answer somewhere around 95 per cent. The correct answer, given the numbers above, is close to 17 per cent. The test is accurate. The intuition is not.
+
+## The test that is usually right
+
+The gap comes from a base rate that is easy to forget. The test's accuracy describes how it behaves *among people who have the disease* and *among people who do not*. But your question is the other way round: among people who tested positive, how many have the disease? Those are different questions, and the answer depends on how common the disease was before the test.
+
+This is not a trick of wording. It is the structure of evidence. A positive result is a piece of information, and information only changes a belief relative to what you believed before. If the condition is rare, even a good test will produce many more false positives than true ones simply because there are so many more healthy people to produce them from.
+
+The mathematics behind this is Bayes' theorem, published posthumously in 1763. In its simplest form it says that the probability of a hypothesis given the evidence is proportional to the probability of the evidence given the hypothesis, multiplied by the prior probability of the hypothesis. The prior is not a prejudice. It is the base rate, and ignoring it is the most common error in probabilistic reasoning.
+
+## Thinking in hundreds of people
+
+There is a technique that makes the base rate vivid: replace percentages with counts of people. Suppose a thousand people take the test.
+
+| | Have the condition | Do not have it | Total |
+| --- | --- | --- | --- |
+| Test positive | 10 | 50 | 60 |
+| Test negative | 0 | 940 | 940 |
+| Total | 10 | 990 | 1000 |
+
+Ten of the thousand have the disease, and all ten test positive under the 95 per cent sensitivity figure (rounded). Of the 990 who are well, 5 per cent — about 50 people — test positive anyway. So 60 people receive a positive result, and only 10 of them have the disease. Ten out of sixty is one in six, about 17 per cent.
+
+The psychologist Gerd Gigerenzer and his colleagues have shown that presenting risk information in this natural-frequency format dramatically improves understanding, among doctors and patients alike. Nothing in the maths changed. Only the representation did. Percentages are compact but slippery; counts of people force the base rate into view.
+
+## Updating is the skill
+
+Bayes' theorem is sometimes presented as a formula to memorise. More useful is to read it as a description of what good reasoning looks like in general: you start with some prior belief, you see how likely the evidence would be under each possibility, and you adjust. A positive test raises your probability of disease — from one per cent to about seventeen per cent, in our example — but it does not make you certain.
+
+The same habit applies well beyond medicine. A new study reports an effect. The prior probability that any single finding is robust is not high, so a first result should move your belief somewhat, not all the way. A friend gives you a tip about a job opening. How likely is it to be true? That depends on what you already knew about the friend, the job and the world. Evidence is rarely decisive on its own; it works by nudging a belief that already had a shape.
+
+This is also why science is cumulative. A single experiment with a surprising result is a reason to look closer, not a reason to rewrite the textbooks. Replication is the process of letting many small updates accumulate into something we can rely on. When people say that science is self-correcting, this is the mechanism: not that scientists never believe false things, but that beliefs are held in a form that evidence can move.
+
+## What probability cannot decide
+
+Probability has limits that are worth naming. It tells you how likely an outcome is given a model and some assumptions. It does not tell you which assumptions are right, and it does not tell you how a risk will feel when it happens to you.
+
+A one-in-a-hundred risk is small in a spreadsheet. In a hospital waiting room it is a person. Expected value averages over the possible outcomes as though they could be traded against each other, and in many of the decisions that matter most, they cannot. A treatment that gives most people a small benefit and a few people a severe side effect is not obviously good or bad just because the expected numbers work out. Someone has to decide how to weigh those outcomes, and that is a moral question, not a mathematical one.
+
+<aside class="note">
+  <p class="note__label">The base-rate reminder</p>
+  <p>When you hear “the test is 95 per cent accurate”, ask: 95 per cent of what? A test's accuracy and the chance you have the condition after a positive result are not the same quantity. The gap between them is the base rate.</p>
+</aside>
+
+## Seeing in probability
+
+The point of learning probability is not to become the sort of person who quotes Bayes' theorem at dinner. It is to develop a feel for how evidence should move a mind: never quite as far as the last headline suggests, and never nowhere at all. It is to ask, when confronted with a striking result, how many people would have produced it by chance or by design, and how common the underlying thing was in the first place.
+
+That habit is not cynicism. It is a form of respect for the truth — a willingness to hold your beliefs firmly enough to act on them, and loosely enough to let them be corrected.

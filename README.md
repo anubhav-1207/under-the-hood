@@ -1,24 +1,26 @@
 # UNDER THE HOOD
 
-**A personal blog about computing & engineering.**
+**An independent publication exploring the ideas, systems and mechanisms that shape the world beneath the surface.**
 
-> Understanding systems, not just using them.
+> Look beyond the surface. Understand what makes things work.
 
-A production-quality static blog built with Astro 7, MDX and hand-written CSS. No client-side framework, no analytics, no third-party scripts, no cookie banner, no feed algorithm.
+A static editorial publication built with Astro 7, MDX and hand-written CSS. No client-side framework, no analytics, no trackers, no third-party scripts.
+
+Six fields, porous borders: **Technology**, **Computer Science**, **Engineering**, **Science**, **Philosophy**, and **Ideas & Observations**.
 
 ---
 
 ## What is here
 
-- A homepage with a typographic introduction, a featured essay, a recent writing index and a topic table.
-- Six long-form essays on programming languages, systems, architecture, algorithms, mathematics and machine learning.
-- A full article system: metadata rails, a sticky table of contents, reading progress, copyable syntax-highlighted code, figures, pull quotes, notes, footnotes, references, related reading and previous/next navigation.
-- An essays index, topic pages with open questions, a year-grouped archive, a research page, an about page and a 404.
-- Light and dark themes with system detection and persistent preference.
-- Client-side full-text search over a build-time index.
-- RSS, sitemap, Open Graph metadata, JSON-LD, a favicon and a generated social image.
+- **Homepage** — typographic masthead, the latest featured essay with cover, a paginated "latest" list with load-more, the six topics, and a minimal newsletter form.
+- **Articles** — thirteen long-form essays with covers, decks, author and reading-time metadata, an optional table of contents, reading progress, styled prose (pull quotes, notes, tables, code blocks and quotes), tags, related reading and previous/next navigation.
+- **Articles index** — every article, newest first, with instant topic filters and a no-JavaScript fallback.
+- **Topic pages** — a short description of each field, its articles and the open questions the publication keeps returning to.
+- **Search** — client-side full-text search over a build-time JSON index; no server, no external service, `/` to focus.
+- **About, 404, RSS and sitemap** — with Open Graph metadata, JSON-LD and a generated social image.
+- **Light and dark themes** — light by default, a stored preference (`uth-theme`), and a smooth transition.
 
-The site is static. It works without JavaScript; the search, theme toggle, copy buttons, mobile navigation and reading progress are enhancements.
+The site is static and works without JavaScript. The theme toggle, mobile navigation, copy buttons, reading progress, article filters, load-more and the newsletter form are progressive enhancements layered on top.
 
 ---
 
@@ -32,150 +34,130 @@ npm run preview   # preview the production build
 npm run check     # Astro/TypeScript diagnostics
 ```
 
-Requires Node.js 22 or newer.
+Requires Node.js 22 or newer. The build output is plain static files in `dist/`; deploy it to any static host.
 
 ---
 
 ## Structure
 
 ```
+public/
+├── covers/               # Editorial SVG covers referenced by articles
+├── favicon.svg           # Graphite square with off-white bars and a lime crossbar
+├── og.svg / og.jpg       # Social share image (1200 × 630)
+└── robots.txt
 src/
-├── components/           # Header, footer, article apparatus, diagrams
-│   └── diagrams/         # Six hand-drawn SVG plates
+├── components/
+│   ├── Header.astro      # Sticky masthead, nav, search link, theme and menu toggles
+│   ├── Footer.astro
+│   ├── ThemeToggle.astro
+│   ├── ArticleRow.astro  # List row in default, media, compact and result variants
+│   ├── TableOfContents.astro
+│   └── PullQuote.astro
 ├── content/
-│   └── articles/         # Six MDX essays
+│   └── articles/         # Essays as MDX; the filename is the URL slug
 ├── layouts/
-│   ├── BaseLayout.astro  # Document shell, SEO, theme bootstrap
+│   ├── BaseLayout.astro  # Document shell, fonts, SEO, light-default theme bootstrap
 │   └── ArticleLayout.astro
 ├── lib/
-│   ├── content.ts        # Sorting, reading time, related, pager, citation
-│   └── topics.ts         # Discipline definitions and questions
+│   ├── content.ts        # Ordering, reading time, related, pager, topic counts
+│   └── topics.ts         # The six topics, their scope and recurring questions
 ├── pages/
+│   ├── index.astro
+│   ├── articles/index.astro
 │   ├── articles/[...slug].astro
+│   ├── topics/index.astro
 │   ├── topics/[slug].astro
-│   ├── index.astro, essays, archive, research, about, search, 404
+│   ├── about.astro, search.astro, 404.astro
 │   ├── rss.xml.ts
 │   └── search-index.json.ts
-├── scripts/ui.ts         # Theme, nav, copy, progress, TOC
+├── scripts/ui.ts         # Theme, nav, copy, progress, TOC, filters, load-more, newsletter
 ├── styles/
-│   ├── tokens.css        # Colour, type, spacing, structure
-│   ├── typography.css    # Base elements and utilities
-│   ├── layout.css        # Masthead, footer, page heads, sections
-│   ├── components.css    # Homepage, lists, tables, search, content pages
-│   └── article.css       # Article prose and apparatus
-├── config.ts             # Site metadata and navigation
-└── content.config.ts     # Collection schema
-public/
-├── favicon.svg
-├── og.jpg / og.svg
-└── robots.txt
+│   ├── tokens.css        # Palette, type scale, spacing, rules
+│   ├── typography.css    # Reset, base type, shared text utilities
+│   ├── layout.css        # Shell, masthead, page heads, footer
+│   ├── components.css    # Hero, rows, topic grid, filters, search, newsletter, about
+│   └── article.css       # Article head, TOC, prose, end matter, pager
+├── config.ts             # Site identity, navigation, newsletter endpoint
+└── content.config.ts     # MDX frontmatter schema (Zod)
 ```
 
 ---
 
-## Writing an essay
+## Writing an article
 
-Add an MDX file to `src/content/articles/`. The filename becomes the URL: `007-example.mdx` → `/articles/007-example/`.
+Add a file to `src/content/articles/`. The filename becomes the slug:
+`src/content/articles/quiet-tyranny-of-defaults.mdx` is published at
+`/articles/quiet-tyranny-of-defaults/`.
 
 ```mdx
 ---
-title: "The Title"
-description: "One-sentence deck, used in lists and metadata."
-number: 7
-publishedAt: 2026-12-01
+title: "The Quiet Tyranny of Defaults"
+description: "One or two sentences shown in lists, search and social cards."
+publishedAt: 2026-12-18
+updatedAt: 2027-01-04          # optional
 author: "Mira Halvorsen"
-authorRole: "Editor, programming languages"
-disciplines: ["programming-languages", "systems-engineering"]
-tags: ["Compilers", "Bytecode"]
-featured: false
+authorRole: "Editor-at-large"   # optional, defaults to "Contributing editor"
+topic: "ideas"                  # technology | computer-science | engineering | science | philosophy | ideas
+tags: ["Defaults", "Choice", "Design"]
+featured: true                  # optional; the newest featured article leads the homepage
+image: "/covers/defaults.svg"   # optional cover, from public/
+imageAlt: "…"                   # required in practice when image is set
+imageCaption: "…"               # optional caption
 ---
+
+Opening paragraphs. Use `##` and `###` headings — they generate the table of
+contents automatically once there are at least two `##` headings.
 ```
 
-`disciplines` must use slugs from `src/lib/topics.ts`; the first one is the primary discipline used for breadcrumbs, related reading and listings. `number` controls ordering (newest first). Set `featured: true` to choose the homepage essay; otherwise the highest-numbered essay is used.
+Articles are ordered by `publishedAt`, newest first. Reading time is estimated
+from the body. The previous/next links at the foot of an article follow the
+same ordering. Topics, their descriptions and their recurring questions live
+in `src/lib/topics.ts`; adding a topic there updates the schema, navigation,
+index filters and routes.
 
-### Available components
+Inside MDX you can use:
 
-```mdx
-import Figure from "../../components/Figure.astro";
-import PullQuote from "../../components/PullQuote.astro";
-import Note from "../../components/Note.astro";
-import CodeBlock from "../../components/CodeBlock.astro";
-import References from "../../components/References.astro";
-```
+- standard Markdown — headings, lists, blockquotes, tables, links, inline code;
+- fenced code blocks with Shiki highlighting (always rendered as dark panels);
+  a fence info string such as ```` ```ts title="example.ts" ```` adds a label and filename;
+- `<PullQuote>…</PullQuote>` from `src/components/PullQuote.astro`;
+- `<aside class="note"><p class="note__label">Label</p><p>…</p></aside>` for a margin-style note.
 
-- `<Figure number={1} caption="...">` wraps a diagram or image and renders a numbered caption.
-- `<PullQuote>` for a short, set-off quotation from the essay.
-- `<Note label="...">` for an aside that is not part of the main argument.
-- `<CodeBlock lang="ts" label="TypeScript" title="file.ts" lines code={\`...\`}>` renders a labelled, copyable, line-numbered block. Escape backticks and `${` inside the template literal.
-- `<References items={[...]} />` renders a checkable source list. Keep citations real: author, title, year, publisher or URL.
+Covers are plain SVG files in `public/covers/` (the included ones are 1200 × 800,
+dark graphite with lime accents). They are displayed with `object-fit: cover`,
+so keep important content away from the edges.
 
-Footnotes use ordinary GFM syntax:
+### Newsletter
 
-```md
-This claim needs a source.[^1]
+The newsletter form lives on the homepage. By default it opens a pre-filled
+email to the address in `SITE.email`. Set `SITE.newsletterAction` in
+`src/config.ts` to a POST endpoint that accepts a form `email` field
+(Buttondown, Mailchimp, a serverless function, …) and the script will submit
+there instead, showing success and error states inline.
 
-[^1]: The source, with enough detail to find it.
-```
+### Search
 
-The generated notes appear after the essay's reference list. The table of contents excludes the generated “References” and “Footnotes” headings.
+`/search-index.json` is generated at build time from every article (title,
+description, author, date, reading time, topic, tags, URL and cleaned body
+text). `src/pages/search.astro` fetches it and scores matches locally, so
+search needs no backend. Rebuild after adding content.
 
-Diagrams are Astro components in `src/components/diagrams/`. They are plain SVG with shared classes (`.d-line`, `.d-box`, `.d-node`, `.d-accent`, `.d-muted`), so they inherit the publication palette and themes.
+### Site identity
 
----
+`src/config.ts` holds the wordmark, tagline, description, canonical URL,
+contact address, GitHub link, navigation, and the newsletter endpoint. `SITE.url`
+is used for canonical links, the sitemap, RSS and JSON-LD.
 
-## Before publishing
-
-Edit `src/config.ts`:
-
-- `url` — the canonical domain. It is also set in `astro.config.mjs` and in `public/robots.txt`; keep all three in sync.
-- `email` — the contact address used in the header, footer, about page and RSS feed.
-- `github` — the repository linked in the footer: `https://github.com/anubhav-1207/under-the-hood`.
-- `year` — the copyright year used in the RSS feed.
-
-Replace `public/og.jpg` if the social card changes. `public/og.svg` is its editable source; render it with:
-
-```sh
-rsvg-convert -w 1200 -h 630 public/og.svg -o /tmp/og.png
-magick /tmp/og.png -background "#171b19" -flatten -quality 92 public/og.jpg
-```
+Fonts are self-hosted through Fontsource: **Instrument Serif** (display),
+**Inter** (text) and **JetBrains Mono** (labels and metadata). The social image
+is `public/og.jpg`; its editable source is `public/og.svg`, rendered to 1200 × 630.
 
 ---
 
-## Design system
+## Design notes
 
-- **Palette:** graphite and paper, with electric lime (`#a6ce69`) used only as a signal: rules, marks, active states, diagram accents. Semantic custom properties live in `tokens.css`; both themes are defined there.
-- **Type:** Newsreader for display and prose, Inter for interface and body, IBM Plex Mono for metadata, code and captions. Fonts are self-hosted through Fontsource; there are no third-party font requests.
-- **Measure:** the prose column is 728px at desktop and 17.5px/1.76 on small screens. Body text is 17px/1.6.
-- **Grid:** a 1180px shell with a 12-column grid, thin rules and radii between 0 and 6px. Asymmetry is deliberate; there are no rounded cards, gradients or glass effects.
-- **Motion:** short, functional transitions only, disabled under `prefers-reduced-motion`.
-
----
-
-## Search
-
-`src/pages/search-index.json.ts` emits one record per essay at build time, including a cleaned body, title, deck, author, topics, tags and URL. `src/pages/search.astro` fetches that file and searches it locally. Queries never leave the browser. If JavaScript is unavailable, the page links to the essay index and archive.
-
-## Feeds and metadata
-
-- `/rss.xml` — the latest essays, newest first.
-- `/sitemap-index.xml` — generated by `@astrojs/sitemap`.
-- `/robots.txt` — points to the sitemap.
-- Each page sets canonical, Open Graph, Twitter and theme-colour metadata. Article pages add `Article` JSON-LD and article metadata.
-
-## Deployment
-
-The build output in `dist/` is a static site. Deploy it to any static host (Netlify, Cloudflare Pages, GitHub Pages, S3, nginx). No server runtime or environment variables are required. Set the host's canonical redirect to the domain in `src/config.ts`.
-
----
-
-## Accessibility
-
-- Semantic landmarks, a skip link, one `h1` per page and labelled navigation.
-- Theme toggle exposes its action through `aria-label`; mobile navigation reports `aria-expanded`.
-- Focus styles are visible in both themes; decorative SVG is hidden from assistive technology, meaningful diagrams have `role="img"` and a label.
-- Text colours are chosen to meet WCAG AA for their size; `--text-3` is used only for small metadata at or above 4.5:1.
-- Motion respects `prefers-reduced-motion`.
-
-## License and rights
-
-The code is provided for the blog. Essays remain the work of their authors; quotation with attribution is welcome, and republishing in full requires permission. See the about page for the principles.
+- Off-white paper (`#f7f6f1`), graphite ink (`#171815`) and a single electric-lime accent; dark theme is graphite-black with lime highlights.
+- Flat surfaces, hairline rules, 2px corners. No gradients, glass effects, rounded cards or animation beyond short state transitions.
+- Light is the default regardless of system preference; the reader's choice is stored in `localStorage` under `uth-theme` and applied before first paint.
+- Accessibility: skip link, visible focus styles, semantic landmarks, keyboard-operable menu (Escape closes and restores focus), live regions for theme, filters, search and newsletter updates, and `prefers-reduced-motion` handling.

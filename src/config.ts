@@ -1,33 +1,35 @@
 export const SITE = {
   name: "Under the Hood",
   wordmark: "UNDER THE HOOD",
-  subtitle: "Notes on computing & engineering",
-  tagline: "Understanding systems, not just using them.",
+  tagline: "Look beyond the surface. Understand what makes things work.",
   description:
-    "A personal blog about the ideas, abstractions and mechanisms beneath the software we use every day.",
+    "An independent publication exploring the ideas, systems, and mechanisms that shape the world beneath the surface.",
   longDescription:
-    "UNDER THE HOOD is a personal blog about computing and engineering: careful, technically grounded essays on programming languages, computer architecture, algorithms, artificial intelligence, mathematics and systems.",
+    "UNDER THE HOOD is an independent publication of essays on technology, computer science, engineering, science, philosophy and the ideas that connect them.",
+  descriptor: "Independent publication · Ideas, technology, science & beyond",
   url: "https://underthehood.dev",
   year: 2026,
   established: 2024,
   email: "editors@underthehood.dev",
   github: "https://github.com/anubhav-1207/under-the-hood",
   rss: "/rss.xml",
+  /**
+   * Optional newsletter endpoint. Any service that accepts a POST with an
+   * `email` field (Buttondown, Mailchimp, a serverless function) works.
+   * Leave empty to fall back to a pre-filled mailto subscription request.
+   */
+  newsletterAction: "",
 } as const;
 
 export const NAV = [
   { label: "Home", href: "/" },
-  { label: "Essays", href: "/essays" },
-  { label: "Research", href: "/research" },
+  { label: "Articles", href: "/articles" },
   { label: "Topics", href: "/topics" },
   { label: "About", href: "/about" },
 ] as const;
 
 export function isActive(href: string, pathname: string): boolean {
   if (href === "/") return pathname === "/";
-  if (href === "/essays") {
-    return pathname === "/essays" || pathname.startsWith("/articles");
-  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

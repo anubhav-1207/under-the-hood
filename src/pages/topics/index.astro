@@ -9,36 +9,41 @@ const counts = topicCounts(articles);
 
 <BaseLayout
   title="Topics"
-  description="The disciplines Under the Hood writes about: programming languages, computer architecture, algorithms, artificial intelligence, mathematics and systems engineering."
+  description="The fields Under the Hood writes about: technology, computer science, engineering, science, philosophy and ideas & observations."
 >
   <header class="page-head">
-    <div class="shell">
-      <div class="grid">
-        <h1 class="page-head__title">Fields of enquiry.</h1>
-        <aside class="page-head__aside">
-          <p class="page-head__desc">
-            Each essay is filed under one or more disciplines. The boundaries
-            are deliberately porous: a language essay can be about memory, and
-            a memory essay can be about mathematics.
-          </p>
-        </aside>
+    <div class="shell page-head__grid">
+      <div>
+        <p class="eyebrow page-head__eyebrow">Six fields, porous borders</p>
+        <h1 class="page-head__title">Topics</h1>
+      </div>
+      <div class="page-head__aside">
+        <p class="page-head__desc">
+          Each article is filed under one field, but the boundaries are
+          deliberately porous. A piece on bridges can be about risk; a piece
+          on memory can be about storytelling.
+        </p>
       </div>
     </div>
   </header>
 
-  <section class="section" aria-labelledby="topic-index">
+  <section class="section section--flush section--inset" aria-label="All topics">
     <div class="shell">
-      <h2 class="sr-only" id="topic-index">Topic index</h2>
-      <div class="topic-table">
+      <div class="topic-grid">
         {
           TOPICS.map((topic) => (
-            <a class="topic-row" href={`/topics/${topic.slug}`}>
-              <span class="topic-row__num">{topic.index}</span>
-              <span class="topic-row__name">{topic.name}</span>
-              <span class="topic-row__desc">{topic.description}</span>
-              <span class="topic-row__count">
-                {String(counts[topic.slug] ?? 0).padStart(2, "0")}{" "}
-                {(counts[topic.slug] ?? 0) === 1 ? "essay" : "essays"}
+            <a class="topic-card" href={`/topics/${topic.slug}/`}>
+              <span class="topic-card__index" aria-hidden="true">{topic.index}</span>
+              <span class="topic-card__main">
+                <span class="topic-card__name">{topic.name}</span>
+                <span class="topic-card__desc">{topic.description}</span>
+              </span>
+              <span class="topic-card__aside">
+                <span>
+                  {String(counts[topic.slug] ?? 0).padStart(2, "0")}{" "}
+                  {(counts[topic.slug] ?? 0) === 1 ? "article" : "articles"}
+                </span>
+                <span class="topic-card__arrow" aria-hidden="true">→</span>
               </span>
             </a>
           ))

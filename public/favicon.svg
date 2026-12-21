@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Under the Hood">
-  <rect width="32" height="32" fill="#171b19"/>
-  <rect x="6" y="7" width="3" height="18" fill="#a6ce69"/>
-  <rect x="12" y="7" width="3" height="18" fill="#f0f3ef"/>
-  <rect x="18" y="7" width="3" height="18" fill="#f0f3ef"/>
-  <rect x="24" y="7" width="3" height="18" fill="#a6ce69"/>
-  <rect x="6" y="25" width="21" height="1" fill="#566258"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Under the Hood">
+  <rect width="64" height="64" fill="#141612"/>
+  <rect x="13" y="12" width="8" height="40" fill="#f1f0ea"/>
+  <rect x="43" y="12" width="8" height="40" fill="#f1f0ea"/>
+  <rect x="13" y="29" width="38" height="8" fill="#ccf451"/>
 </svg>

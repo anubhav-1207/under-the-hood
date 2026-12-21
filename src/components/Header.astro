@@ -8,11 +8,9 @@ const current = (href: string) => (isActive(href, pathname) ? "page" : undefined
 
 <header class="masthead" id="top">
   <div class="shell masthead__row">
-    <a class="wordmark" href="/" aria-label="Under the Hood — home">
-      <span class="wordmark__title">
-        Under the Hood<span class="wordmark__mark" aria-hidden="true"></span>
-      </span>
-      <span class="wordmark__sub">{SITE.subtitle}</span>
+    <a class="wordmark" href="/" aria-label={`${SITE.name} — home`}>
+      <span class="wordmark__mark" aria-hidden="true"></span>
+      <span>{SITE.name}</span>
     </a>
 
     <div class="masthead__nav">
@@ -35,61 +33,60 @@ const current = (href: string) => (isActive(href, pathname) ? "page" : undefined
       </nav>
 
       <div class="masthead__tools">
-        <a class="icon-link" href="/search" aria-label="Search" title="Search">
+        <a class="icon-button" href="/search/" aria-label="Search" title="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="6.9" cy="6.9" r="4.35" stroke="currentColor" stroke-width="1.2"></circle>
-            <path d="M10.2 10.2 14 14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path>
-          </svg>
-        </a>
-        <a
-          class="icon-link"
-          href={`mailto:${SITE.email}`}
-          aria-label="Email"
-          title="Email"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <rect x="1.9" y="3.4" width="12.2" height="9.2" rx="1.2" stroke="currentColor" stroke-width="1.2"></rect>
-            <path d="m2.7 4.4 5.3 4.05L13.3 4.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="6.9" cy="6.9" r="4.4" stroke="currentColor" stroke-width="1.4"></circle>
+            <path d="m10.25 10.25 3.6 3.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
           </svg>
         </a>
         <ThemeToggle />
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          data-nav-toggle
+        >
+          <span class="menu-toggle__bar" aria-hidden="true"></span>
+          <span class="menu-toggle__bar" aria-hidden="true"></span>
+        </button>
       </div>
-
-      <button
-        class="nav-toggle"
-        type="button"
-        aria-label="Menu"
-        aria-expanded="false"
-        aria-controls="mobile-nav"
-        data-nav-toggle
-      >
-        <span class="nav-toggle__lines" aria-hidden="true"></span>
-      </button>
     </div>
   </div>
 
-  <div class="mobile-nav" id="mobile-nav" data-mobile-nav>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" data-mobile-nav>
     <div class="shell">
       <ul>
         {
-          NAV.map((item) => (
+          NAV.map((item, index) => (
             <li>
               <a href={item.href} aria-current={current(item.href)}>
-                {item.label}
+                <span>{item.label}</span>
+                <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               </a>
             </li>
           ))
         }
+        <li>
+          <a href="/search/">
+            <span>Search</span>
+            <span aria-hidden="true">05</span>
+          </a>
+        </li>
       </ul>
     </div>
-  </div>
+  </nav>
 </header>
 
 <noscript>
   <style>
-    .primary-nav { display: block !important; }
-    .nav-toggle { display: none !important; }
-    .masthead__row { flex-wrap: wrap; row-gap: 0.75rem; }
-    .primary-nav ul { flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .menu-toggle { display: none !important; }
+      .masthead__row { flex-wrap: wrap; padding-block: 0.75rem; row-gap: 0.5rem; }
+      .masthead__nav { flex-wrap: wrap; width: 100%; justify-content: space-between; }
+      .primary-nav { display: block; }
+      .primary-nav ul { flex-wrap: wrap; gap: 0.4rem 1.1rem; }
+    }
   </style>
 </noscript>

@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleRow from "../../components/ArticleRow.astro";
+import { TOPICS } from "../../lib/topics";
+import { getArticles, topicCounts } from "../../lib/content";
+
+const articles = await getArticles();
+const counts = topicCounts(articles);
+---
+
+<BaseLayout
+  title="Articles"
+  description="Every article in Under the Hood, newest first — essays and observations on technology, computer science, engineering, science, philosophy and ideas."
+>
+  <header class="page-head">
+    <div class="shell page-head__grid">
+      <div>
+        <p class="eyebrow page-head__eyebrow">Index — 2024 to today</p>
+        <h1 class="page-head__title">Articles</h1>
+      </div>
+      <div class="page-head__aside">
+        <p class="page-head__desc">
+          Every essay, inquiry and field note, newest first. Filter by topic,
+          or read straight through.
+        </p>
+        <p class="eyebrow dim">
+          {String(articles.length).padStart(2, "0")} articles in total
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section--flush section--inset" aria-label="All articles">
+    <div class="shell">
+      <div class="filters" role="group" aria-label="Filter articles by topic" data-filters>
+        <span class="filters__label">Topic</span>
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">
+          All <span class="filter__count">{articles.length}</span>
+        </button>
+        {
+          TOPICS.map((topic) => (
+            <button
+              class="filter"
+              type="button"
+              data-filter={topic.slug}
+              aria-pressed="false"
+            >
+              {topic.name}{" "}
+              <span class="filter__count">{counts[topic.slug] ?? 0}</span>
+            </button>
+          ))
+        }
+        <span class="filters__status" data-filter-status aria-live="polite">
+          Showing all {articles.length}
+        </span>
+      </div>
+
+      <div class="filters-fallback">
+        <span>Browse by topic:</span>
+        <a href="/topics/">All topics</a>
+        {TOPICS.map((topic) => <a href={`/topics/${topic.slug}/`}>{topic.name}</a>)}
+      </div>
+      <noscript>
+        <style>
+          .filters { display: none !important; }
+          .filters-fallback { display: flex !important; }
+        </style>
+      </noscript>
+
+      <ol class="article-list" data-filter-list>
+        {articles.map((article, index) => <ArticleRow article={article} index={index + 1} />)}
+      </ol>
+    </div>
+  </section>
+</BaseLayout>

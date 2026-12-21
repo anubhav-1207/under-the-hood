@@ -10,7 +10,7 @@ const { cite, href, source } = Astro.props;
 
 <figure class="pullquote">
   <blockquote class="pullquote__text">
-    <slot />
+    <p><slot /></p>
   </blockquote>
   {
     (cite || source) && (

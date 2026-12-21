@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Abstract editorial plate: nested squares like layers of a system, with a lime square at the centre.">
+  <rect width="1200" height="800" fill="#121411"/>
+  <g stroke="#20241d" stroke-width="1">
+    <path d="M100 0V800M200 0V800M300 0V800M400 0V800M500 0V800M600 0V800M700 0V800M800 0V800M900 0V800M1000 0V800M1100 0V800"/>
+    <path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M0 600H1200M0 700H1200"/>
+  </g>
+
+  <g font-family="'Courier New', Courier, monospace" font-size="17" letter-spacing="3.4" fill="#b5baac">
+    <text x="70" y="66">UNDER THE HOOD / PLATE 02</text>
+    <text x="1130" y="66" text-anchor="end">COMPUTER SCIENCE</text>
+  </g>
+
+  <!-- Layers of a system, one pulse travelling through them. -->
+  <g transform="translate(140 150)" fill="none">
+    <rect x="0" y="0" width="380" height="380" stroke="#3d4338" stroke-width="2"/>
+    <rect x="32" y="32" width="316" height="316" stroke="#555c4c" stroke-width="2"/>
+    <rect x="64" y="64" width="252" height="252" stroke="#6a7260" stroke-width="2"/>
+    <rect x="96" y="96" width="188" height="188" stroke="#8a927e" stroke-width="1.5"/>
+    <rect x="128" y="128" width="124" height="124" stroke="#ccf451" stroke-width="2"/>
+    <rect x="166" y="166" width="48" height="48" fill="#ccf451"/>
+
+    <path d="M430 86H488" stroke="#ccf451" stroke-width="1.5"/>
+    <path d="M398 118H488" stroke="#6a7260" stroke-width="1.5"/>
+    <path d="M366 150H488" stroke="#6a7260" stroke-width="1.5"/>
+    <path d="M334 182H488" stroke="#6a7260" stroke-width="1.5"/>
+    <path d="M280 190H450" stroke="#6a7260" stroke-width="1.5"/>
+  </g>
+
+  <g font-family="'Courier New', Courier, monospace" font-size="15" letter-spacing="2.6">
+    <text x="650" y="251" fill="#ccf451">01  KEY MATRIX</text>
+    <text x="650" y="283" fill="#b5baac">02  INTERRUPT</text>
+    <text x="650" y="315" fill="#b5baac">03  DRIVER</text>
+    <text x="650" y="347" fill="#b5baac">04  EVENT LOOP</text>
+    <text x="650" y="379" fill="#b5baac">05  FRAME</text>
+    <text x="650" y="443" fill="#737a69">— UNDER 20 MILLISECONDS</text>
+  </g>
+
+  <path d="M70 560H1130" stroke="#2c3028" stroke-width="1"/>
+
+  <g font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="56" fill="#eef0e8">
+    <text x="68" y="644">The Long Journey</text>
+    <text x="68" y="712">of a Keystroke</text>
+  </g>
+
+  <text x="1130" y="716" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="150" fill="none" stroke="#3c4237" stroke-width="2">02</text>
+</svg>

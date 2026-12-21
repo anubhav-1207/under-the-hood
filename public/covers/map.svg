@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Abstract editorial plate: contour lines crossed by a dashed route with a lime marker.">
+  <rect width="1200" height="800" fill="#121411"/>
+  <g stroke="#20241d" stroke-width="1">
+    <path d="M100 0V800M200 0V800M300 0V800M400 0V800M500 0V800M600 0V800M700 0V800M800 0V800M900 0V800M1000 0V800M1100 0V800"/>
+    <path d="M0 100H1200M0 200H1200M0 300H1200M0 400H1200M0 500H1200M0 600H1200M0 700H1200"/>
+  </g>
+
+  <g font-family="'Courier New', Courier, monospace" font-size="17" letter-spacing="3.4" fill="#b5baac">
+    <text x="70" y="66">UNDER THE HOOD / PLATE 04</text>
+    <text x="1130" y="66" text-anchor="end">PHILOSOPHY</text>
+  </g>
+
+  <!-- Contours of a landscape that does not exist. -->
+  <g fill="none" transform="translate(560 345)">
+    <path d="M-300-60C-280-170-130-235 0-230S280-160 300-50 255 150 100 205-120 235-220 160-320 40-300-60Z" stroke="#3c4237" stroke-width="2"/>
+    <path d="M-225-45C-210-128-98-176 0-172S210-120 225-38 191 112 75 154-90 176-165 120-240 30-225-45Z" stroke="#4f5647" stroke-width="2"/>
+    <path d="M-150-30C-140-85-65-117 0-115S140-80 150-25 127 75 50 103-60 117-110 80-160 20-150-30Z" stroke="#6a7260" stroke-width="2"/>
+    <path d="M-75-15C-70-43-33-59 0-58S70-40 75-13 64 37 25 51-30 59-55 40-80 10-75-15Z" stroke="#ccf451" stroke-width="2"/>
+    <circle cx="0" cy="-4" r="9" fill="#ccf451"/>
+  </g>
+
+  <!-- A straight line of reasoning, laid over the terrain. -->
+  <path d="M110 590L1090 130" stroke="#b5baac" stroke-width="2" stroke-dasharray="3 11" stroke-linecap="round"/>
+  <circle cx="110" cy="590" r="5" fill="#b5baac"/>
+  <path d="M1090 130l-20 2M1090 130l-6 18" stroke="#b5baac" stroke-width="2" fill="none"/>
+
+  <g transform="translate(1080 520)" stroke="#b5baac" stroke-width="1.5" fill="none">
+    <circle r="26"/>
+    <path d="M0-36V-16M0 36V16M-36 0H-16M36 0H16"/>
+    <path d="M0-26L7-11H-7Z" fill="#ccf451" stroke="none"/>
+    <text x="0" y="-40" text-anchor="middle" font-family="'Courier New', Courier, monospace" font-size="13" letter-spacing="2" fill="#b5baac" stroke="none">N</text>
+  </g>
+
+  <path d="M70 560H1130" stroke="#2c3028" stroke-width="1"/>
+
+  <g font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="56" fill="#eef0e8">
+    <text x="68" y="644">Every Map Is</text>
+    <text x="68" y="712">an Argument</text>
+  </g>
+
+  <text x="1130" y="716" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="150" fill="none" stroke="#3c4237" stroke-width="2">04</text>
+</svg>

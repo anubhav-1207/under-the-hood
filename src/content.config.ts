@@ -8,13 +8,16 @@ const articles = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    number: z.number().int().positive(),
     publishedAt: z.coerce.date(),
+    updatedAt: z.coerce.date().optional(),
     author: z.string(),
     authorRole: z.string().default("Contributing editor"),
-    disciplines: z.array(z.enum(TOPIC_SLUGS)).min(1),
+    topic: z.enum(TOPIC_SLUGS),
     tags: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
+    imageCaption: z.string().optional(),
   }),
 });
 
