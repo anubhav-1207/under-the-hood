@@ -2,12 +2,14 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleRow from "../components/ArticleRow.astro";
 import { getArticles } from "../lib/content";
+import { SITE } from "../config";
 
 const articles = await getArticles();
 ---
 
 <BaseLayout>
   <section class="shell posts" aria-label="Articles">
+    <h1 class="sr-only">{SITE.name}</h1>
     <ol class="post-list">
       {
         articles.map((article, index) => (
