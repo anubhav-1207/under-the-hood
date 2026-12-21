@@ -1,5 +1,5 @@
 export const SITE = {
-  name: "Under the Hood",
+  name: "Under The Hood",
   description:
     "An independent publication exploring the ideas, systems, and mechanisms that shape the world beneath the surface.",
   url: "https://underthehood.dev",

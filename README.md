@@ -26,7 +26,6 @@ Requires Node.js 22 or newer. The build output is plain static files in `dist/`;
 
 ```
 public/
-├── covers/               # Editorial SVG covers referenced by articles
 ├── favicon.svg
 ├── og.svg / og.jpg       # Social share image (1200 × 630)
 └── robots.txt
@@ -64,9 +63,6 @@ title: "The Quiet Tyranny of Defaults"
 description: "One or two sentences shown in the post list and under the title."
 publishedAt: 2026-12-18
 author: "Mira Halvorsen"
-image: "/covers/defaults.svg"   # optional cover, from public/
-imageAlt: "…"                   # optional
-imageCaption: "…"               # optional
 ---
 
 Opening paragraphs. Use `##` and `###` headings as normal.
@@ -83,17 +79,13 @@ Inside MDX you can use:
 - `<PullQuote>…</PullQuote>` from `src/components/PullQuote.astro`;
 - `<aside class="note"><p class="note__label">Label</p><p>…</p></aside>` for a note.
 
-Covers are plain SVG files in `public/covers/` (1200 × 800, dark graphite with
-lime accents). They are displayed with `object-fit: cover`; keep important
-content away from the edges.
-
 ---
 
 ## Design notes
 
 - Graphite paper (`#111310`), off-white ink (`#eceee7`) and a single electric-lime accent.
-- Fonts are self-hosted through Fontsource: **Inter** for everything, with
-  **JetBrains Mono** for metadata and code.
+- Fonts are self-hosted through Fontsource: **Inter** for all text, **Instrument
+  Serif Italic** for the wordmark alone, and **JetBrains Mono** for metadata and code.
 - Flat surfaces, hairline rules, no gradients, no animation beyond short state transitions.
 - Dark theme only. All content and navigation work without JavaScript; the
   code block chrome is an enhancement.
